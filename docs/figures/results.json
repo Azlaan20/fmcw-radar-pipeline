@@ -1,0 +1,43 @@
+{
+  "radar": {
+    "range_resolution_m": 0.195,
+    "max_range_m": 50.0,
+    "velocity_resolution_mps": 0.19,
+    "max_velocity_mps": 12.17,
+    "virtual_elements": 8
+  },
+  "tracking_ca_cfar_doppler_ekf": {
+    "mean_ospa_m": 1.293,
+    "track_ids_created": 8,
+    "object_recall": 0.831,
+    "false_clusters_per_frame": 0.35
+  },
+  "tracking_os_cfar_doppler_ekf": {
+    "mean_ospa_m": 1.519,
+    "track_ids_created": 7,
+    "object_recall": 0.844,
+    "false_clusters_per_frame": 0.375
+  },
+  "tracking_ca_cfar_position_only_kf": {
+    "mean_ospa_m": 1.375,
+    "track_ids_created": 8,
+    "object_recall": 0.831,
+    "false_clusters_per_frame": 0.35
+  },
+  "cfar": {
+    "design_pfa": 0.001,
+    "measured_pfa": {
+      "ca": 0.000983,
+      "os": 0.00099
+    },
+    "max_abs_pd_error_ca_vs_theory": 0.005
+  },
+  "masking_weak_target_found": {
+    "ca": 0.0,
+    "os": 1.0
+  },
+  "tdm_max_abs_angle_error_deg": {
+    "compensated": 0.09,
+    "uncompensated": 7.24
+  }
+}
