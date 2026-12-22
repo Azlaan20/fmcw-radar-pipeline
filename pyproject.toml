@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "radarpipe"
-version = "0.2.0"
+version = "0.2.1"
 description = "FMCW MIMO radar signal processing: raw ADC data to range-Doppler-angle detections and multi-target tracks"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Azlaan Ranjha" }]
 dependencies = ["numpy>=1.24", "scipy>=1.10", "scikit-learn>=1.3", "matplotlib>=3.7"]

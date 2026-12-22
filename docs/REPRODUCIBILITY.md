@@ -1,6 +1,6 @@
 # Reproducibility
 
-Tested with Python 3.10 and 3.12 on Ubuntu (CI) and 3.11 on Windows 11.
+Tested with Python 3.11 and 3.12 on Ubuntu (CI) and 3.11 on Windows 11.
 
 ```bash
 git clone https://github.com/Azlaan20/fmcw-radar-pipeline.git

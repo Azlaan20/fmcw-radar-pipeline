@@ -1,7 +1,7 @@
 # FMCW MIMO Radar Pipeline: from raw ADC samples to object tracks
 
 [![CI](https://github.com/Azlaan20/fmcw-radar-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Azlaan20/fmcw-radar-pipeline/actions/workflows/ci.yml)
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![python](https://img.shields.io/badge/python-3.11%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A complete, tested signal-processing chain for a **77 GHz TDM-MIMO FMCW automotive radar** written in NumPy/SciPy:
 raw IF data simulation → range/Doppler FFT → **CA- and OS-CFAR** → angle estimation on the virtual array
