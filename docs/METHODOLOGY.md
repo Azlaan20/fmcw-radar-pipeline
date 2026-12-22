@@ -27,6 +27,11 @@ The mean over slow time is subtracted per range bin and channel. It removes stat
 movement. Points slower than half a Doppler bin (synthetic) or 0.13 m/s (measured) are not clustered either.
 Parked and waiting road users are therefore not part of the tracker's job. The evaluation reports them separately.
 
+**Slow background** (`background_time`, optional). Instead of the mean of one frame, an exponential average over many frames is subtracted from the
+range spectrum of every chirp and channel: $B_k = (1-a)B_{k-1} + a X_k$ with $a = 1-e^{-T/\tau}$ and $\tau = 10\,$s. In the first seconds it is the plain mean of all frames so far. A person who stops stays visible for some
+seconds, and the tracker keeps the track. Two conditions: the radar does not move, and its phase is stable from frame to frame. A phase step
+$\varepsilon$ leaves the share $|e^{j\varepsilon}-1| \approx \varepsilon$ of every wall echo, which is −21 dB for 5°. That is enough for false detections of strong walls.
+
 ## CFAR thresholds
 
 A cell with noise only is exponentially distributed after square-law detection. For the mean of $N$ training cells,
