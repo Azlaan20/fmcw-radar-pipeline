@@ -106,13 +106,17 @@ def received_amplitude(cfg: RadarConfig, rng_m: float, rcs: float) -> float:
     return float(np.sqrt(pr / pn))
 
 
-def synthesize_frame(cfg: RadarConfig, scatterers: list[Target], rng: np.random.Generator) -> np.ndarray:
+def synthesize_frame(
+    cfg: RadarConfig, scatterers: list[Target], rng: np.random.Generator, coherent: bool = False
+) -> np.ndarray:
     """Return the raw IF cube with shape (n_virtual, n_chirps, n_samples).
 
     Virtual channel index = tx * n_rx + rx. The model includes the beat
     frequency, the Doppler phase progression (including the extra phase each
     TX picks up from its time offset inside the TDM cycle) and the array phase
     for a lambda/2 virtual ULA. Noise has unit power per complex sample.
+    ``coherent`` keeps the phase of each point from frame to frame, as a sensor with a stable oscillator does. By default
+    every frame has a new random phase.
     """
     lam = cfg.wavelength
     t = np.arange(cfg.n_samples) / cfg.fs  # fast time
@@ -132,7 +136,7 @@ def synthesize_frame(cfg: RadarConfig, scatterers: list[Target], rng: np.random.
         slow_time = m[None, :] * cfg.tdm_period + tx[:, None] * cfg.chirp_period  # (V, M)
         slow = np.exp(1j * 4 * np.pi * vr * slow_time / lam)
         spatial = np.exp(1j * np.pi * v_idx * np.sin(az))  # (V,)
-        phase0 = np.exp(1j * (4 * np.pi * r / lam + rng.uniform(0, 2 * np.pi)))
+        phase0 = np.exp(1j * (4 * np.pi * r / lam + rng.uniform(0, 2 * np.pi) * (not coherent)))
         cube += a * phase0 * (spatial[:, None, None] * slow[:, :, None] * fast[None, None, :])
 
     noise = (rng.standard_normal(cube.shape) + 1j * rng.standard_normal(cube.shape)) / np.sqrt(2)

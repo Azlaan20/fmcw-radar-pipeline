@@ -1,0 +1,17 @@
+{
+ "frame_period_s": 0.0666667,
+ "settle_s": 3.0,
+ "seeds": {"development": [0, 5], "heldout": [5000, 20]},
+ "chains": {
+  "old": {"cfar_kind": "os", "pfa": 1e-05, "cfar_looks": 1, "dbscan_eps": 1.5, "dbscan_min_samples": 2},
+  "new": {"cfar_kind": "os", "pfa": 1e-09, "cfar_looks": 8, "dbscan_eps": 1.0, "dbscan_min_samples": 1, "background_time": 10.0, "single_precision": true}
+ },
+ "cases": {
+  "creeping": {"speeds": [0.02, 0.05, 0.1, 0.2]},
+  "walking": {"speeds": [0.5, 1.0, 1.5]},
+  "stops": {"speeds": [1.0], "stop": true},
+  "stops_unstable_phase": {"speeds": [1.0], "stop": true, "phase_step_deg": 5.0},
+  "stops_weak": {"speeds": [1.0], "stop": true, "rcs": 0.2},
+  "standing_from_the_start": {"speeds": [0.0]}
+ }
+}

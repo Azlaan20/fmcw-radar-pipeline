@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 from scipy.ndimage import maximum_filter, uniform_filter
 from scipy.optimize import brentq
@@ -24,6 +26,7 @@ def training_cells(guard: tuple = (2, 2), train: tuple = (8, 4)) -> int:
     return int(_ring_kernel(guard, train).sum())
 
 
+@lru_cache(maxsize=64)
 def ca_alpha(n_train: int, pfa: float, looks: int = 1) -> float:
     """Threshold factor of cell-averaging CFAR for square-law detected noise.
 
@@ -52,6 +55,7 @@ def ca_cfar(power: np.ndarray, guard=(2, 2), train=(8, 4), pfa=1e-5, looks=1) ->
     return power > ca_alpha(n_train, pfa, looks) * noise
 
 
+@lru_cache(maxsize=64)
 def os_alpha(n_train: int, rank: int, pfa: float, looks: int = 1) -> float:
     """Solve the OS-CFAR threshold factor for a given Pfa (Rohling 1983).
 
@@ -90,6 +94,50 @@ def os_cfar(power: np.ndarray, guard=(2, 2), train=(8, 4), pfa=1e-5, rank_frac=0
     return power > alpha * kth
 
 
+def _training_indices(shape: tuple, cells: np.ndarray, guard, train) -> tuple[np.ndarray, np.ndarray]:
+    """Doppler (wrapped) and range (not yet reflected) indices of the training cells of every given cell."""
+    kernel = _ring_kernel(guard, train)
+    off_d, off_r = np.nonzero(kernel)
+    d = (cells[:, :1] + off_d - kernel.shape[0] // 2) % shape[0]
+    return d, cells[:, 1:] + off_r - kernel.shape[1] // 2
+
+
+def _reflect(r: np.ndarray, n: int) -> np.ndarray:
+    """Reflection at the edges like ``numpy.pad(mode="reflect")``: the edge cell is not repeated."""
+    r = np.abs(r)
+    return np.where(r >= n, 2 * n - 2 - r, r)
+
+
+def os_cfar_at(
+    power: np.ndarray, cells: np.ndarray, guard=(2, 2), train=(8, 4), pfa=1e-5, rank_frac=0.75, looks=1
+) -> np.ndarray:
+    """The decision of ``os_cfar`` for the given (doppler, range) cells only.
+
+    A cell is above ``alpha`` times the k-th smallest training cell exactly if at least k training cells lie below
+    power / alpha. Counting them needs no sorting. A detection must also be a local peak, so testing the peaks alone
+    gives the same detections as testing the whole map.
+    """
+    kernel = _ring_kernel(guard, train)
+    n_train = int(kernel.sum())
+    rank = max(1, round(rank_frac * n_train))
+    hd, hr = kernel.shape[0] // 2, kernel.shape[1] // 2
+    padded = np.pad(np.pad(power, ((hd, hd), (0, 0)), mode="wrap"), ((0, 0), (hr, hr)), mode="reflect")
+    off_d, off_r = np.nonzero(kernel)
+    offsets = off_d * padded.shape[1] + off_r
+    first = cells[:, 0] * padded.shape[1] + cells[:, 1]  # flat index of the window corner in the padded map
+    limit = power[cells[:, 0], cells[:, 1]] / os_alpha(n_train, rank, pfa, looks)
+    flat = padded.ravel()
+
+    # Most peaks are noise and lie far below the threshold. They fail as soon as more than N - k cells of any part of
+    # the window reach the limit, so a spread half of the window sorts them out without changing the decision.
+    part = offsets[::2]
+    maybe = np.flatnonzero(np.count_nonzero(flat[first[:, None] + part] >= limit[:, None], axis=1) <= n_train - rank)
+    below = np.count_nonzero(flat[first[maybe, None] + offsets] < limit[maybe, None], axis=1)
+    out = np.zeros(len(cells), bool)
+    out[maybe] = below >= rank
+    return out
+
+
 def threshold_ratio(
     power: np.ndarray, cells: np.ndarray, kind: str, guard=(2, 2), train=(8, 4), rank_frac=0.75
 ) -> np.ndarray:
@@ -98,19 +146,14 @@ def threshold_ratio(
     ``threshold_ratio(...) > alpha`` is the same decision as the full detectors above, so one pass over the
     data is enough to compare many false-alarm settings.
     """
-    kernel = _ring_kernel(guard, train)
-    off_d, off_r = np.nonzero(kernel)
-    d = (cells[:, :1] + off_d - kernel.shape[0] // 2) % power.shape[0]
-    r = cells[:, 1:] + off_r - kernel.shape[1] // 2
+    d, r = _training_indices(power.shape, cells, guard, train)
     if kind == "ca":  # scipy "reflect" repeats the edge cell
         r = np.where(r < 0, -r - 1, r)
         r = np.where(r >= power.shape[1], 2 * power.shape[1] - 1 - r, r)
         noise = power[d, r].mean(axis=1)
     elif kind == "os":  # numpy "reflect" does not
-        r = np.abs(r)
-        r = np.where(r >= power.shape[1], 2 * power.shape[1] - 2 - r, r)
-        rank = max(1, round(rank_frac * kernel.sum()))
-        noise = np.partition(power[d, r], rank - 1, axis=1)[:, rank - 1]
+        rank = max(1, round(rank_frac * d.shape[1]))
+        noise = np.partition(power[d, _reflect(r, power.shape[1])], rank - 1, axis=1)[:, rank - 1]
     else:
         raise ValueError(f"unknown CFAR kind: {kind}")
     return power[cells[:, 0], cells[:, 1]] / noise

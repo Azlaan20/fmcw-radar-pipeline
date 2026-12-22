@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.fft import fft
 
 from .config import RadarConfig
 
@@ -17,20 +18,50 @@ class RadarCube:
     power_db: np.ndarray  # non-coherently integrated RD map, shape (D, R)
 
 
-def range_doppler(cfg: RadarConfig, raw: np.ndarray, remove_static: bool = False) -> RadarCube:
-    """2-D FFT with Hann windows; Doppler axis is fft-shifted (zero velocity in the middle)."""
-    x = raw
+def range_doppler(
+    cfg: RadarConfig, raw: np.ndarray, remove_static: bool = False, single_precision: bool = False
+) -> RadarCube:
+    """2-D FFT with Hann windows; Doppler axis is fft-shifted (zero velocity in the middle).
+
+    ``single_precision`` computes with 32-bit floats, which is faster. The rounding error lies far below receiver noise.
+    """
+    x = raw.astype(np.complex64) if single_precision else raw
     if remove_static:
         # simple MTI: subtract the mean over slow time per range bin
         x = x - x.mean(axis=1, keepdims=True)
     w_r = np.hanning(cfg.n_samples)
     w_d = np.hanning(cfg.n_chirps)
-    rfft = np.fft.fft(x * w_r[None, None, :], axis=2)
-    rd = np.fft.fftshift(np.fft.fft(rfft * w_d[None, :, None], axis=1), axes=1)
     # normalise window gain so that noise floor stays near 0 dB
-    rd /= np.sqrt(np.sum(w_r**2) * np.sum(w_d**2))
-    power = np.mean(np.abs(rd) ** 2, axis=0)
+    window = w_d[:, None] * w_r / np.sqrt(np.sum(w_r**2) * np.sum(w_d**2))
+    if single_precision:
+        window = window.astype(np.float32)
+    rd = np.fft.fftshift(fft(fft(x * window, axis=2, overwrite_x=True), axis=1, overwrite_x=True), axes=1)
+    power = np.mean(rd.real**2 + rd.imag**2, axis=0)
     return RadarCube(rd, 10 * np.log10(power + 1e-12))
+
+
+class Background:
+    """Static background per channel and ADC sample, averaged over many frames.
+
+    A phase change of half a turn needs only a quarter wavelength of movement (1 mm at 77 GHz). An object that creeps at
+    a few cm/s therefore cancels in an average over seconds, while walls and parked cars stay. Subtracting this average
+    keeps the slow object. The price: an object that really stands still is absorbed like a wall.
+    """
+
+    def __init__(self, time_constant: float):
+        if not time_constant > 0:
+            raise ValueError("the averaging time must be positive")
+        self.time_constant = time_constant
+        self.mean: np.ndarray | None = None
+        self.age = 0.0
+
+    def remove(self, raw: np.ndarray, dt: float) -> np.ndarray:
+        now = raw.mean(axis=1, keepdims=True)
+        # a plain mean at first, an exponential one after the averaging time
+        self.age += dt
+        weight = 1.0 if self.mean is None else max(dt / self.age, 1 - np.exp(-dt / self.time_constant))
+        self.mean = now if self.mean is None else self.mean + weight * (now - self.mean)
+        return raw - self.mean
 
 
 def tdm_doppler_compensation(cfg: RadarConfig, snapshot: np.ndarray, velocity: float) -> np.ndarray:

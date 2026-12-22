@@ -114,3 +114,7 @@ class PipelineConfig:
     cfar_looks: int = 1  # channels averaged into the CFAR map; 1 = original threshold (METHODOLOGY.md)
     moving_threshold: float | None = None  # [m/s] drop slower points; None = half a Doppler bin, only with MTI
     velocity_ambiguity: float | None = None  # [m/s] full unambiguous span; wraps the Doppler innovation
+    # [s] averaging time of the static background. None: subtract the mean of each frame, which also removes objects
+    # slower than about one Doppler bin. Needs a sensor whose phase is stable from frame to frame.
+    background_time: float | None = None
+    single_precision: bool = False  # 32-bit FFTs, about a third faster

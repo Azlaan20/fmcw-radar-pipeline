@@ -1,0 +1,49 @@
+"""Fingerprint of everything that decides a held-out result: code, settings, protocol, data and locked packages.
+
+python scripts/freeze.py --write     before the held-out run
+python scripts/freeze.py             afterwards: fails if one of the files is no longer the same
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = ROOT / "configs" / "freeze_v2.json"
+FILES = (
+    "docs/PROTOCOL_V2.md",
+    "configs/synthetic_v2.json",
+    "requirements-lock.txt",
+    "scripts/run_synthetic_v2.py",
+    "src/radarpipe/**/*.py",
+)
+
+
+def fingerprint() -> dict[str, str]:
+    paths = sorted({p for pattern in FILES for p in ROOT.glob(pattern)})
+    # line endings are normalised, so a Windows checkout gives the same values
+    return {
+        p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for p in paths
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--write", action="store_true")
+    now = fingerprint()
+    if ap.parse_args().write:
+        TARGET.write_text(json.dumps(now, indent=1) + "\n", newline="\n")
+        return 0
+    old = json.loads(TARGET.read_text())
+    changed = sorted(k for k in old.keys() | now.keys() if old.get(k) != now.get(k))
+    print("\n".join(f"changed since the freeze: {k}" for k in changed) or f"{len(old)} files as frozen")
+    return 1 if changed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
