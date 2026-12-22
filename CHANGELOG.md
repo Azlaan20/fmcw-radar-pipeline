@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (December 2026)
+
+### Added
+- Slow background (`background_time`) that keeps people visible who creep or have just stopped. Optional, needs a radar with stable phase
+- Second protocol with frozen settings and fresh random scenes, simulation only. The missed tracking score on recorded data stays as it is
+- `scripts/freeze.py` checks in CI that the frozen files are unchanged
+
+### Changed
+- OS-CFAR is calculated only at local peaks, and the FFTs use 32 bit. The detections are the same
+
 ## 0.2.1 (December 2026)
 
 ### Security

@@ -36,6 +36,17 @@ Needs about 5 GB of disk space and no GPU. CI does not run this part. It only ru
 Random parts are the bootstrap and the synthetic noise tests. Their seeds are fixed in the scripts.
 Rerunning reproduces the stored result. It is not a new held-out test: these recordings have now been seen.
 
+## Second protocol: standing objects and time
+
+No download, about an hour with 5 processes. Do the timing on an otherwise idle computer.
+
+```bash
+python scripts/freeze.py                                                   # frozen files unchanged
+python scripts/run_synthetic_v2.py --split heldout --out out/v2.json
+python scripts/check_results.py out/v2.json results/synthetic_v2_heldout.json --rel 0.02 --abs 0.002
+python scripts/run_synthetic_v2.py --timing --out out/timing.json
+```
+
 ## Troubleshooting
 
 - *`... not found; run scripts/download_uw.py first`*: the data is in another folder, use `--data-dir`.

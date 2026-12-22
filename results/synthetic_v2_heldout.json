@@ -1,0 +1,148 @@
+{
+ "split": "heldout",
+ "cases": {
+  "creeping": {
+   "runs": 80,
+   "old": {
+    "detected": 0.5531666666666666,
+    "tracked": 0.654,
+    "tracked_interval95": [
+     0.5753333333333334,
+     0.7256708333333333
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.0
+   },
+   "new": {
+    "detected": 1.0,
+    "tracked": 1.0,
+    "tracked_interval95": [
+     1.0,
+     1.0
+    ],
+    "tracked_worst_run": 1.0,
+    "other_tracks_per_frame": 0.002
+   }
+  },
+  "walking": {
+   "runs": 60,
+   "old": {
+    "detected": 0.33311111111111114,
+    "tracked": 0.6306666666666667,
+    "tracked_interval95": [
+     0.5584444444444444,
+     0.7024499999999999
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.00044444444444444447
+   },
+   "new": {
+    "detected": 0.9966666666666666,
+    "tracked": 0.9991111111111111,
+    "tracked_interval95": [
+     0.9973333333333333,
+     1.0
+    ],
+    "tracked_worst_run": 0.9466666666666667,
+    "other_tracks_per_frame": 0.12333333333333334
+   }
+  },
+  "stops": {
+   "runs": 20,
+   "old": {
+    "detected": 0.0,
+    "tracked": 0.029333333333333333,
+    "tracked_interval95": [
+     0.015333333333333334,
+     0.044
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.0
+   },
+   "new": {
+    "detected": 1.0,
+    "tracked": 1.0,
+    "tracked_interval95": [
+     1.0,
+     1.0
+    ],
+    "tracked_worst_run": 1.0,
+    "other_tracks_per_frame": 0.010666666666666666
+   }
+  },
+  "stops_unstable_phase": {
+   "runs": 20,
+   "old": {
+    "detected": 0.0,
+    "tracked": 0.05533333333333333,
+    "tracked_interval95": [
+     0.042666666666666665,
+     0.068
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.0
+   },
+   "new": {
+    "detected": 0.9953333333333333,
+    "tracked": 0.9946666666666667,
+    "tracked_interval95": [
+     0.984,
+     1.0
+    ],
+    "tracked_worst_run": 0.8933333333333333,
+    "other_tracks_per_frame": 9.143333333333333
+   }
+  },
+  "stops_weak": {
+   "runs": 20,
+   "old": {
+    "detected": 0.0,
+    "tracked": 0.039999999999999994,
+    "tracked_interval95": [
+     0.024,
+     0.055333333333333345
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.0
+   },
+   "new": {
+    "detected": 1.0,
+    "tracked": 1.0,
+    "tracked_interval95": [
+     1.0,
+     1.0
+    ],
+    "tracked_worst_run": 1.0,
+    "other_tracks_per_frame": 0.008
+   }
+  },
+  "standing_from_the_start": {
+   "runs": 20,
+   "old": {
+    "detected": 0.0,
+    "tracked": 0.0,
+    "tracked_interval95": [
+     0.0,
+     0.0
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.0
+   },
+   "new": {
+    "detected": 0.0,
+    "tracked": 0.0,
+    "tracked_interval95": [
+     0.0,
+     0.0
+    ],
+    "tracked_worst_run": 0.0,
+    "other_tracks_per_frame": 0.0
+   }
+  }
+ },
+ "same_detections": {
+  "frames": 60,
+  "detections": 1753,
+  "different_cells": 0
+ }
+}

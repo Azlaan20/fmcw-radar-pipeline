@@ -124,7 +124,7 @@ probably because neighbouring cells and channels are not fully independent.
 
 Allowing 30 misses bridges the gaps but keeps false tracks alive: MOTA without faults falls from 0.598 to 0.495. Noise on time stamps and positions changed recall by at most 0.013. All cases are in the result file.
 
-## 6. Computing time
+## 6. Computing time of version 0.2
 
 AMD Zen 3 laptop CPU, one process, one BLAS thread, Python 3.11, NumPy 2.4, file reading excluded, 60 frames each.
 
@@ -133,7 +133,7 @@ AMD Zen 3 laptop CPU, one process, one BLAS thread, Python 3.11, NumPy 2.4, file
 | CA-CFAR chain | 36 ms | 40 ms | 33 ms |
 | OS-CFAR chain | 151 ms | 175 ms | 33 ms |
 
-Peak memory 466 MB. Neither chain keeps up with the 30 Hz sensor in this measurement. **This is offline processing.**
+Peak memory 466 MB. Neither chain keeps up with the 30 Hz sensor in this measurement. **This is offline processing.** Newer numbers are in section 8.
 
 ## 7. Limits of this evaluation
 
@@ -141,3 +141,45 @@ Peak memory 466 MB. Neither chain keeps up with the 30 Hz sensor in this measure
 - Same sensor and campus in development and held-out data, only the days differ.
 - The held-out recordings have been seen now. A later change needs new recordings for an unbiased score.
 - No independent person has reviewed the choice of data, the protocol or the interpretation.
+
+## 8. Second protocol: standing objects and computing time
+
+Simulation only, [frozen before the run](PROTOCOL_V2.md), scored once on seeds 5000 to 5019: [`synthetic_v2_heldout.json`](../results/synthetic_v2_heldout.json).
+"Tracked" is the share of frames with a track within 1 m of the person, with a 95 % interval over the runs.
+
+| Case | Runs | Before | New | False tracks per frame, before → new |
+|---|---|---|---|---|
+| Creeping, 0.02 to 0.2 m/s | 80 | 0.654 (0.575 to 0.726) | 1.000 | 0 → 0.002 |
+| Walking, 0.5 to 1.5 m/s | 60 | 0.631 (0.558 to 0.702) | 0.999 (0.997 to 1.000) | 0.0004 → 0.123 |
+| Stops | 20 | 0.029 (0.015 to 0.044) | 1.000 | 0 → 0.011 |
+| Stops, phase drifts 5° per frame | 20 | 0.055 (0.043 to 0.068) | 0.995 (0.984 to 1.000) | 0 → **9.14** |
+| Stops, weak echo | 20 | 0.040 (0.024 to 0.055) | 1.000 | 0 → 0.008 |
+| Stands still from the start | 20 | 0 | 0 | 0 → 0 |
+
+| | Criterion | Result | Met |
+|---|---|---|---|
+| R1 | same decisions as the full OS-CFAR map | 0 different cells, 1753 detections in 60 frames | yes |
+| R2 | time per frame, 99th percentile ≤ 33.3 ms | 18.8 ms, longest 23.1 ms | yes |
+| S1 | creeping ≥ 0.90 | 1.000 | yes |
+| S2 | stops ≥ 0.90 | 1.000 | yes |
+| S3 | drifting phase, weak echo ≥ 0.80 | 0.995, 1.000 | yes |
+| S4 | walking not worse | 0.999 against 0.631 | yes |
+| S5 | false tracks ≤ 0.20 in creeping, walking, stops | 0.002, 0.123, 0.011 | yes |
+
+**Computing time**, from the raw cube to the tracks: [`timing_v2.json`](../results/timing_v2.json). 600 simulated frames of 8 × 255 × 128 samples, one thread, idle laptop with 12 logical CPUs
+(AMD64 Family 25 Model 80), Windows 11, Python 3.12.7, NumPy 2.5.5.
+
+| | Median | 95 % | 99 % | Longest | Frames over 33.3 ms | Peak memory of one frame |
+|---|---|---|---|---|---|---|
+| mean of the frame, fast OS-CFAR | 16.7 ms | 20.8 ms | 24.9 ms | 27.0 ms | 0 | 15 MB |
+| slow background, fast OS-CFAR | 13.4 ms | 16.0 ms | 18.8 ms | 23.1 ms | 0 | 12 MB |
+| OS-CFAR on the full map, this step alone | 69 ms | | | | | |
+
+Simulated and recorded frames are not the same, so the factor to the 151 ms of section 6 is only approximate. More objects in a scene mean more peaks and more time.
+Reading a sensor and the pauses of a normal operating system are not included: no real-time claim follows.
+
+**How to read this**
+
+- A share of 1.000 comes from an easy scene: one person, point-like, free line of sight, known walls. A real scene is harder. The first protocol lost 0.04 to 0.09 recall between two sets of *real* recordings alone.
+- S3 is met by its wording, and still the method is unusable when the phase drifts: nine false tracks in every frame. The criterion was too weak. The case therefore counts as a **limitation**.
+- The six criteria of the first protocol were not repeated. A5 (MOTA 0.598, limit 0.60) stays missed.

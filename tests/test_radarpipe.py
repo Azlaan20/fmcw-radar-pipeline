@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-from radarpipe import PipelineConfig, RadarConfig, Target, synthesize_frame
-from radarpipe.cfar import ca_cfar, os_alpha, os_cfar, theoretical_pfa_os
+from radarpipe import PipelineConfig, RadarConfig, RadarPipeline, Target, synthesize_frame
+from radarpipe.cfar import ca_cfar, os_alpha, os_cfar, os_cfar_at, theoretical_pfa_os
 from radarpipe.metrics import match_detections, ospa
-from radarpipe.processing import estimate_azimuth, range_doppler
+from radarpipe.processing import Background, estimate_azimuth, range_doppler
 from radarpipe.tracking import Cluster, MultiTargetTracker
 
 CFG = RadarConfig()
@@ -86,3 +86,62 @@ def test_tracker_converges_on_straight_line():
     est = tracks[0].x
     assert np.hypot(est[0] - x, est[1] - y) < 0.6
     assert np.hypot(est[2] - vx, est[3] - vy) < 0.8
+
+
+def test_fast_os_cfar_takes_the_same_decisions_as_the_full_map():
+    rng = np.random.default_rng(5)
+    p = rng.gamma(8, 1 / 8, (96, 80))
+    for _ in range(25):
+        p[rng.integers(96), rng.integers(80)] *= 10 ** rng.uniform(0.3, 3)
+    cells = np.argwhere(np.ones(p.shape, bool))  # every cell, also at the edges
+    for pfa in (1e-2, 1e-5):
+        for rank in (0.5, 0.75, 1.0):
+            full = os_cfar(p, pfa=pfa, looks=8, rank_frac=rank)
+            assert full.any()
+            assert np.array_equal(os_cfar_at(p, cells, pfa=pfa, looks=8, rank_frac=rank), full.ravel())
+    assert len(os_cfar_at(p, cells[:0])) == 0
+
+
+def test_single_precision_changes_nothing_that_matters():
+    raw = synthesize_frame(CFG, [Target(3.0, 20.0, 0.0, 4.0, rcs=5.0)], np.random.default_rng(6))
+    a, b = (range_doppler(CFG, raw, True, single) for single in (False, True))
+    assert b.data.dtype == np.complex64
+    assert np.abs(a.power_db - b.power_db)[a.power_db > -5].max() < 0.01
+
+
+class _Still:
+    def uniform(self, *_):
+        return 0.0
+
+    def standard_normal(self, shape):
+        return np.zeros(shape)
+
+
+def _walk_and_stop(**settings):
+    """Share of frames with a track on a person who stops after 2 s, during the 3 s that follow."""
+    rng = np.random.default_rng(7)
+    wall = synthesize_frame(CFG, [Target(-5.0, 15.0, rcs=5.0), Target(4.0, 25.0, rcs=5.0)], _Still(), coherent=True)
+    pcfg = PipelineConfig(cfar_kind="os", pfa=1e-9, cfar_looks=8, dbscan_eps=1.0, dbscan_min_samples=1, **settings)
+    chain, t, hits = RadarPipeline(CFG, pcfg, 0.1), Target(1.0, 9.0, 0.0, 1.0, rcs=1.0), 0
+    for k in range(50):
+        if k == 20:
+            t.vy = 0.0
+        r = chain.process(wall + synthesize_frame(CFG, [t], rng, coherent=True))
+        hits += k >= 20 and any(np.hypot(s.x[0] - t.x, s.x[1] - t.y) < 1 for s in r.tracks)
+        t = t.step(0.1)
+    return hits / 30
+
+
+def test_a_person_who_stops_stays_visible_only_with_the_slow_background():
+    assert _walk_and_stop(background_time=10.0) > 0.9
+    assert _walk_and_stop() < 0.5
+
+
+def test_background_learns_walls_and_refuses_bad_settings():
+    b = Background(1.0)
+    wall = np.full((2, 4, 3), 1.0 + 2.0j)
+    assert np.allclose(b.remove(wall, 0.1), 0)
+    moved = [np.abs(b.remove(wall * 2, 0.1)).max() for _ in range(80)]
+    assert moved[0] > 1.0 and moved[-1] < 0.01  # a new wall is learned
+    with pytest.raises(ValueError, match="positive"):
+        Background(0.0)

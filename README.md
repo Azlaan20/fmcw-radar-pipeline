@@ -25,13 +25,31 @@ The reference is a camera method, not a survey. Unmatched objects can also be ro
 | Difference to the labels, RMS | 0.38 m in range, 2.6° in azimuth | ≤ 1 m, ≤ 5°, met |
 | Tracker MOTA | **0.598** | **≥ 0.60, missed** |
 | Doppler fusion in the tracker | MOTA 0.598 with, 0.597 without: no practical gain here | - |
-| Computing time per frame, OS-CFAR | 151 ms, the sensor needs 33 ms: offline only | - |
+| Computing time per frame, OS-CFAR, version 0.2 | 151 ms, the sensor needs 33 ms: offline only. Faster since version 0.3, see below | - |
 
-Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because the chain removes static echoes.
+Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because the chain removes static echoes. The next section deals with that.
 
 <p align="center"><img src="docs/figures/measured/frame.png" width="820"></p>
 
 *Measured frame of a held-out recording. The label at x = -8 m is a missed detection. Data: Gao et al., [doi:10.21227/xm40-jx59](https://doi.org/10.21227/xm40-jx59), CC BY 4.0.*
+
+## Standing objects and computing time (version 0.3, simulation only)
+
+Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes, scored once. **The recordings could not be repeated**, because their host blocks the download at the moment. So this shows that the method works if the radar behaves as assumed, not that it works on a real one. The missed tracking score above stays.
+
+| Share of frames with a track within 1 m | Before | With the slow background | Threshold |
+|---|---|---|---|
+| Creeping, 0.02 to 0.2 m/s | 0.65 | **1.00** | ≥ 0.90, met |
+| Walks, then stands still | 0.03 | **1.00** | ≥ 0.90, met |
+| The same, weak echo (0.2 m²) | 0.04 | **1.00** | ≥ 0.80, met |
+| The same, radar phase drifts | 0.06 | 0.99, **but 9 false tracks per frame** | ≥ 0.80, met |
+| Walking, 0.5 to 1.5 m/s | 0.63 | **1.00** | not worse, met |
+| Stands still from the start | 0 | 0, part of the background | none |
+| Computing time of the whole chain per frame, one thread, 600 frames | 151 ms (recorded data, version 0.2) | **13 ms**, 99th percentile 19 ms, longest 23 ms (simulated frames) | 99th percentile ≤ 33.3 ms, met |
+
+**The time is not a real-time claim.** Reading a sensor, the transfer and an operating system with guaranteed response times are not part of it.
+
+The slow background needs a radar whose phase is stable from frame to frame. If it drifts, walls appear as objects, and the option must stay off. It is off by default. After a walking person, a trace remains for a while: 0.12 false tracks per frame instead of 0.
 
 ## Results in simulation
 
@@ -50,7 +68,7 @@ Synthetic data only. These numbers say nothing about a physical radar. All come 
 
 ```
 raw cube (8 virtual ch × 128 chirps × 256 samples)
-  │  Hann windows, range FFT, Doppler FFT, optional MTI (static clutter removal)
+  │  Hann windows, range FFT, Doppler FFT, optional MTI or slow background (static clutter removal)
   ▼
 range-Doppler map ──► 2-D CFAR (CA via box filters, or OS via ordered statistics) ──► local-maximum suppression
   │
@@ -74,6 +92,8 @@ clusters ──► EKF per track (state x, y, vx, vy; measurement x, y, v_r) + H
   Doppler wraps around and range is reflected at the edges.
 - **OS-CFAR threshold.** The scaling factor α is solved numerically from
   P<sub>fa</sub> = ∏<sub>i=0</sub><sup>k−1</sup> (N−i)/(N−i+α) (Rohling, 1983), and a unit test checks it.
+- **OS-CFAR only where it matters.** Only local peaks can become detections, so only they are tested. The detections stay the same,
+  checked cell by cell.
 - **Tracking.** The radial velocity of a cluster is fused through the Jacobian of `v_r = (x·v_x + y·v_y)/r`.
   The covariance is updated in Joseph form for numerical stability.
 
