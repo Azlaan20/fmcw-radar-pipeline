@@ -1,0 +1,117 @@
+{
+  "false_alarm_check": {
+    "recording": "2019_04_09_css1000",
+    "cells": 421200,
+    "frames": 30,
+    "cases": [
+      {
+        "cfar": "ca",
+        "design_pfa": 0.01,
+        "looks_in_threshold": 1,
+        "measured_rate": 0.0,
+        "exceedances": 0
+      },
+      {
+        "cfar": "ca",
+        "design_pfa": 0.001,
+        "looks_in_threshold": 1,
+        "measured_rate": 0.0,
+        "exceedances": 0
+      },
+      {
+        "cfar": "ca",
+        "design_pfa": 1e-05,
+        "looks_in_threshold": 1,
+        "measured_rate": 0.0,
+        "exceedances": 0
+      },
+      {
+        "cfar": "ca",
+        "design_pfa": 0.01,
+        "looks_in_threshold": 8,
+        "measured_rate": 0.013511396011396011,
+        "exceedances": 5691
+      },
+      {
+        "cfar": "ca",
+        "design_pfa": 0.001,
+        "looks_in_threshold": 8,
+        "measured_rate": 0.0017141500474833807,
+        "exceedances": 722
+      },
+      {
+        "cfar": "ca",
+        "design_pfa": 1e-05,
+        "looks_in_threshold": 8,
+        "measured_rate": 3.798670465337132e-05,
+        "exceedances": 16
+      },
+      {
+        "cfar": "os",
+        "design_pfa": 0.01,
+        "looks_in_threshold": 1,
+        "measured_rate": 0.0,
+        "exceedances": 0
+      },
+      {
+        "cfar": "os",
+        "design_pfa": 0.001,
+        "looks_in_threshold": 1,
+        "measured_rate": 0.0,
+        "exceedances": 0
+      },
+      {
+        "cfar": "os",
+        "design_pfa": 1e-05,
+        "looks_in_threshold": 1,
+        "measured_rate": 0.0,
+        "exceedances": 0
+      },
+      {
+        "cfar": "os",
+        "design_pfa": 0.01,
+        "looks_in_threshold": 8,
+        "measured_rate": 0.011994301994301994,
+        "exceedances": 5052
+      },
+      {
+        "cfar": "os",
+        "design_pfa": 0.001,
+        "looks_in_threshold": 8,
+        "measured_rate": 0.0014363722697056031,
+        "exceedances": 605
+      },
+      {
+        "cfar": "os",
+        "design_pfa": 1e-05,
+        "looks_in_threshold": 8,
+        "measured_rate": 2.849002849002849e-05,
+        "exceedances": 12
+      }
+    ]
+  },
+  "processing_time": {
+    "recording": "2019_04_30_mlms000",
+    "sensor_frame_period_ms": 33.3,
+    "note": "one process, one BLAS thread, file reading excluded; offline measurement, not a real-time claim",
+    "ca": {
+      "frames": 60,
+      "median_ms": 36.3,
+      "p95_ms": 39.7
+    },
+    "os": {
+      "frames": 60,
+      "median_ms": 150.6,
+      "p95_ms": 175.3
+    }
+  },
+  "peak_memory_mb": 466,
+  "machine": {
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 12,
+    "system": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.5",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  }
+}

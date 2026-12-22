@@ -59,8 +59,8 @@ def test_os_alpha_solves_pfa_equation():
 
 def test_os_cfar_beats_ca_next_to_strong_target():
     p = np.ones((64, 64))
-    p[32, 30] = 1e4           # strong interferer inside the training window
-    p[32, 36] = 60.0          # weak target
+    p[32, 30] = 1e4  # strong interferer inside the training window
+    p[32, 36] = 60.0  # weak target
     assert not ca_cfar(p, pfa=1e-4)[32, 36]
     assert os_cfar(p, pfa=1e-4)[32, 36]
 

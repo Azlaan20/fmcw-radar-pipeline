@@ -6,3 +6,8 @@ __pycache__/
 .venv/
 build/
 dist/
+
+# downloaded datasets and derived files
+/data/
+.coverage
+out/

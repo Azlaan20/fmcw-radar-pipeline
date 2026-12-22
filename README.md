@@ -6,16 +6,36 @@
 A complete, tested signal-processing chain for a **77 GHz TDM-MIMO FMCW automotive radar** written in NumPy/SciPy:
 raw IF data simulation → range/Doppler FFT → **CA- and OS-CFAR** → angle estimation on the virtual array
 (with **TDM Doppler compensation**) → DBSCAN clustering → **Doppler-aided EKF multi-target tracking**,
-evaluated against ground truth with the OSPA metric.
+evaluated on synthetic scenes with exact truth **and on measured raw data of a real 77 GHz radar**.
 
-Every block is checked against theory or ground truth: the CFAR detectors reproduce the analytic
-P<sub>d</sub>/P<sub>fa</sub>, and the tracker is scored on an urban scene with crossing, oncoming and receding traffic.
+In simulation, the CFAR detectors reproduce the analytic P<sub>d</sub>/P<sub>fa</sub>. On measured data, the same chain runs on
+public recordings with camera labels, with a split and thresholds that were fixed before the final run.
 
 <p align="center"><img src="docs/figures/birdseye_tracks.png" width="420"> <img src="docs/figures/range_doppler.png" width="460"></p>
 
-## Key results
+## Results on measured data
 
-All numbers come from `python scripts/run_experiments.py` (see [`docs/figures/results.json`](docs/figures/results.json)).
+5 held-out recordings, 4485 frames, scored once ([protocol](docs/PROTOCOL_UW.md), [full evaluation](docs/EVALUATION.md)).
+The reference is a camera method, not a survey. Unmatched objects can also be road users without a label.
+
+| What | Result | Threshold set before |
+|---|---|---|
+| Recall of moving objects within 2 m | 0.81 (0.65 with CA-CFAR and original settings) | ≥ 0.80, met |
+| Clusters without a labelled partner | 0.33 per frame | ≤ 0.5, met |
+| Difference to the labels, RMS | 0.38 m in range, 2.6° in azimuth | ≤ 1 m, ≤ 5°, met |
+| Tracker MOTA | **0.598** | **≥ 0.60, missed** |
+| Doppler fusion in the tracker | MOTA 0.598 with, 0.597 without: no practical gain here | - |
+| Computing time per frame, OS-CFAR | 151 ms, the sensor needs 33 ms: offline only | - |
+
+Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because the chain removes static echoes.
+
+<p align="center"><img src="docs/figures/measured/frame.png" width="820"></p>
+
+*Measured frame of a held-out recording. The label at x = -8 m is a missed detection. Data: Gao et al., [doi:10.21227/xm40-jx59](https://doi.org/10.21227/xm40-jx59), CC BY 4.0.*
+
+## Results in simulation
+
+Synthetic data only. These numbers say nothing about a physical radar. All come from `python scripts/run_experiments.py` (see [`docs/figures/results.json`](docs/figures/results.json)).
 
 | What | Result |
 |---|---|
@@ -66,9 +86,11 @@ clusters ──► EKF per track (state x, y, vx, vy; measurement x, y, v_r) + H
 git clone https://github.com/Azlaan20/fmcw-radar-pipeline.git
 cd fmcw-radar-pipeline
 pip install -e ".[dev]"
-pytest -q                                   # 11 tests, ~5 s
+pytest -q                                   # ~15 s
 python scripts/run_experiments.py           # regenerates all figures and results.json (~1 min)
 ```
+
+The measured evaluation needs a 4.6 GB download, see [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 Use it on your own scene:
 
@@ -94,9 +116,17 @@ src/radarpipe/
   tracking.py    DBSCAN clustering, EKF multi-target tracker
   metrics.py     OSPA distance, detection matching
   pipeline.py    the full chain per frame
-scripts/run_experiments.py   all figures and numbers in this README
-tests/                       unit and integration tests
+  datasets/uw.py  reader for the measured recordings
+  calibration.py  channel phases from targets of opportunity
+  evaluation.py   matching, MOTA, bootstrap
+scripts/run_experiments.py   synthetic figures and numbers
+scripts/*uw*.py              download, calibration, scoring and figures of the measured evaluation
+configs/, results/           settings, checksums and stored results of the measured evaluation
+tests/                       unit and integration tests, with three measured frames
 ```
+
+Documents: [architecture](docs/ARCHITECTURE.md), [datasets](docs/DATASET.md), [methodology](docs/METHODOLOGY.md), [evaluation](docs/EVALUATION.md),
+[reproducibility](docs/REPRODUCIBILITY.md), [security](SECURITY.md), [changelog](CHANGELOG.md).
 
 ## Limitations and next steps
 
@@ -104,8 +134,10 @@ tests/                       unit and integration tests
   shows up in the OSPA curve around frame 40. A tracker that keeps coasting tracks, or a radar without MTI plus a
   static-object classifier, would close this gap.
 - The single ULA gives azimuth only; elevation would need a 2-D virtual array.
-- Next steps: an IMM filter (CV + coordinated turn), clustering per track (extended-object tracking), and replaying recorded
-  data from TI mmWave sensors through the same chain.
+- The measured reference is a camera method with unknown accuracy. Detection probability at a known SNR, radar cross-section and
+  velocity accuracy are only checked in simulation.
+- Next steps: an IMM filter (CV + coordinated turn), clustering per track (extended-object tracking), a classifier for static
+  objects, and recordings with a surveyed reference.
 
 ## References
 
@@ -117,4 +149,4 @@ tests/                       unit and integration tests
 
 ## License
 
-MIT © Azlaan Ranjha
+MIT © Azlaan Ranjha. The measured frames in `tests/fixtures` and figures made from the UW dataset are based on data by X. Gao et al. under CC BY 4.0.

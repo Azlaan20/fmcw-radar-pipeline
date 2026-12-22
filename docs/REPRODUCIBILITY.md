@@ -1,0 +1,44 @@
+# Reproducibility
+
+Tested with Python 3.10 and 3.12 on Ubuntu (CI) and 3.11 on Windows 11.
+
+```bash
+git clone https://github.com/Azlaan20/fmcw-radar-pipeline.git
+cd fmcw-radar-pipeline
+pip install -r requirements-lock.txt && pip install --no-deps -e .   # exact versions
+pytest -q
+```
+
+## Synthetic results
+
+```bash
+python scripts/run_experiments.py --out out
+python scripts/check_results.py out/results.json docs/figures/results.json --rel 0.02 --abs 0.002
+```
+
+CI runs exactly this comparison on every pull request.
+
+## Measured results
+
+Needs about 5 GB of disk space and no GPU. CI does not run this part. It only runs the tests on three measured frames.
+
+| Step | Command | Time on the test laptop |
+|---|---|---|
+| Download | `python scripts/download_uw.py --data-dir data/uw` | depends on the connection |
+| Peaks, both splits | `python scripts/uw_extract.py --split development` and `--split heldout` | a few minutes, 5 processes |
+| Peaks without MTI | the same with `--keep-static --step 5` | about a minute |
+| Score | `python scripts/run_uw_benchmark.py --split heldout --out out/uw_heldout.json` | about a minute |
+| Compare | `python scripts/check_results.py out/uw_heldout.json results/uw_heldout.json` | - |
+| Angle check | `python scripts/uw_calibration.py --split heldout --out out/uw_calibration_heldout.json` | about a minute |
+| False alarms and timing | `python scripts/uw_checks.py --out out/uw_checks.json` | about a minute |
+| Figures | `python scripts/plot_uw.py --out docs/figures/measured` | about a minute |
+
+Random parts are the bootstrap and the synthetic noise tests. Their seeds are fixed in the scripts.
+Rerunning reproduces the stored result. It is not a new held-out test: these recordings have now been seen.
+
+## Troubleshooting
+
+- *`... not found; run scripts/download_uw.py first`*: the data is in another folder, use `--data-dir`.
+- *Checksum mismatch*: delete the named file and start the download again.
+- *The download stops with an HTTP error*: the host limits popular files. Try again later, finished recordings are kept.
+- *Memory*: reduce `--workers`. One process needs about 0.5 GB.

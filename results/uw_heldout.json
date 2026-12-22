@@ -1,0 +1,753 @@
+{
+  "split": "heldout",
+  "gate_m": 2.0,
+  "recordings": {
+    "2019_05_09_mlms003": {
+      "frames": 897,
+      "labelled_objects": 5691,
+      "moving_objects": 1969
+    },
+    "2019_05_09_pbms004": {
+      "frames": 897,
+      "labelled_objects": 1321,
+      "moving_objects": 1158
+    },
+    "2019_05_29_bcms000": {
+      "frames": 897,
+      "labelled_objects": 902,
+      "moving_objects": 658
+    },
+    "2019_05_29_pbms007": {
+      "frames": 897,
+      "labelled_objects": 1965,
+      "moving_objects": 1462
+    },
+    "2019_05_29_mlms006": {
+      "frames": 897,
+      "labelled_objects": 1467,
+      "moving_objects": 1137
+    }
+  },
+  "detectors": {
+    "ca_original": {
+      "recall": 0.648,
+      "precision_lower_bound": 0.841,
+      "f1": 0.732,
+      "unmatched_per_frame": 0.174,
+      "recall_95_interval_over_recordings": [
+        0.596,
+        0.722
+      ],
+      "counts": {
+        "tp": 4136,
+        "fn": 2248,
+        "unmatched": 780,
+        "frames": 4485
+      },
+      "threshold_factor": 11.784,
+      "recall_at_gate_m": {
+        "1.0": 0.567,
+        "3.0": 0.659
+      },
+      "recall_by_group": {
+        "class car": {
+          "recall": 0.552,
+          "n": 268
+        },
+        "class cyclist": {
+          "recall": 0.666,
+          "n": 2904
+        },
+        "class motorbike": {
+          "recall": 0.884,
+          "n": 138
+        },
+        "class other": {
+          "recall": 0.273,
+          "n": 44
+        },
+        "class person": {
+          "recall": 0.617,
+          "n": 2686
+        },
+        "class truck": {
+          "recall": 0.77,
+          "n": 344
+        },
+        "other object within 1.5 m in range: no": {
+          "recall": 0.741,
+          "n": 3744
+        },
+        "other object within 1.5 m in range: yes": {
+          "recall": 0.515,
+          "n": 2640
+        },
+        "radial speed 0.3-1": {
+          "recall": 0.639,
+          "n": 2593
+        },
+        "radial speed < 0.3": {
+          "recall": 0.563,
+          "n": 999
+        },
+        "radial speed > 1": {
+          "recall": 0.687,
+          "n": 2792
+        },
+        "range 8-16 m": {
+          "recall": 0.628,
+          "n": 3570
+        },
+        "range < 8 m": {
+          "recall": 0.693,
+          "n": 1044
+        },
+        "range > 16 m": {
+          "recall": 0.661,
+          "n": 1770
+        },
+        "speed 0.25-0.5": {
+          "recall": 0.622,
+          "n": 119
+        },
+        "speed 0.5-1.5": {
+          "recall": 0.639,
+          "n": 3971
+        },
+        "speed < 0.25": {
+          "recall": 0.147,
+          "n": 3021
+        },
+        "speed > 1.5": {
+          "recall": 0.663,
+          "n": 2413
+        }
+      },
+      "matched_errors": {
+        "pairs": 4136,
+        "range_m": {
+          "bias": 0.05,
+          "rmse": 0.387,
+          "median_abs": 0.219
+        },
+        "azimuth_deg": {
+          "bias": 0.347,
+          "rmse": 2.617,
+          "median_abs": 1.833
+        },
+        "radial_velocity_mps_vs_label_difference": {
+          "bias": 0.001,
+          "rmse": 1.124,
+          "median_abs": 0.446
+        }
+      },
+      "recall_per_recording": {
+        "2019_05_09_mlms003": 0.585,
+        "2019_05_09_pbms004": 0.618,
+        "2019_05_29_bcms000": 0.824,
+        "2019_05_29_pbms007": 0.711,
+        "2019_05_29_mlms006": 0.604
+      }
+    },
+    "os_original": {
+      "recall": 0.745,
+      "precision_lower_bound": 0.785,
+      "f1": 0.765,
+      "unmatched_per_frame": 0.29,
+      "recall_95_interval_over_recordings": [
+        0.666,
+        0.821
+      ],
+      "counts": {
+        "tp": 4757,
+        "fn": 1627,
+        "unmatched": 1302,
+        "frames": 4485
+      },
+      "threshold_factor": 8.648,
+      "recall_at_gate_m": {
+        "1.0": 0.636,
+        "3.0": 0.769
+      },
+      "recall_by_group": {
+        "class car": {
+          "recall": 0.705,
+          "n": 268
+        },
+        "class cyclist": {
+          "recall": 0.787,
+          "n": 2904
+        },
+        "class motorbike": {
+          "recall": 0.964,
+          "n": 138
+        },
+        "class other": {
+          "recall": 0.295,
+          "n": 44
+        },
+        "class person": {
+          "recall": 0.723,
+          "n": 2686
+        },
+        "class truck": {
+          "recall": 0.567,
+          "n": 344
+        },
+        "other object within 1.5 m in range: no": {
+          "recall": 0.84,
+          "n": 3744
+        },
+        "other object within 1.5 m in range: yes": {
+          "recall": 0.611,
+          "n": 2640
+        },
+        "radial speed 0.3-1": {
+          "recall": 0.757,
+          "n": 2593
+        },
+        "radial speed < 0.3": {
+          "recall": 0.776,
+          "n": 999
+        },
+        "radial speed > 1": {
+          "recall": 0.723,
+          "n": 2792
+        },
+        "range 8-16 m": {
+          "recall": 0.705,
+          "n": 3570
+        },
+        "range < 8 m": {
+          "recall": 0.817,
+          "n": 1044
+        },
+        "range > 16 m": {
+          "recall": 0.783,
+          "n": 1770
+        },
+        "speed 0.25-0.5": {
+          "recall": 0.689,
+          "n": 119
+        },
+        "speed 0.5-1.5": {
+          "recall": 0.764,
+          "n": 3971
+        },
+        "speed < 0.25": {
+          "recall": 0.186,
+          "n": 3021
+        },
+        "speed > 1.5": {
+          "recall": 0.714,
+          "n": 2413
+        }
+      },
+      "matched_errors": {
+        "pairs": 4757,
+        "range_m": {
+          "bias": 0.101,
+          "rmse": 0.43,
+          "median_abs": 0.239
+        },
+        "azimuth_deg": {
+          "bias": 0.24,
+          "rmse": 2.801,
+          "median_abs": 1.92
+        },
+        "radial_velocity_mps_vs_label_difference": {
+          "bias": 0.004,
+          "rmse": 1.103,
+          "median_abs": 0.442
+        }
+      },
+      "recall_per_recording": {
+        "2019_05_09_mlms003": 0.626,
+        "2019_05_09_pbms004": 0.849,
+        "2019_05_29_bcms000": 0.76,
+        "2019_05_29_pbms007": 0.797,
+        "2019_05_29_mlms006": 0.77
+      }
+    },
+    "os_tuned": {
+      "recall": 0.814,
+      "precision_lower_bound": 0.778,
+      "f1": 0.796,
+      "unmatched_per_frame": 0.33,
+      "recall_95_interval_over_recordings": [
+        0.742,
+        0.885
+      ],
+      "counts": {
+        "tp": 5199,
+        "fn": 1185,
+        "unmatched": 1482,
+        "frames": 4485
+      },
+      "threshold_factor": 8.648,
+      "recall_at_gate_m": {
+        "1.0": 0.728,
+        "3.0": 0.83
+      },
+      "recall_by_group": {
+        "class car": {
+          "recall": 0.668,
+          "n": 268
+        },
+        "class cyclist": {
+          "recall": 0.862,
+          "n": 2904
+        },
+        "class motorbike": {
+          "recall": 0.964,
+          "n": 138
+        },
+        "class other": {
+          "recall": 0.545,
+          "n": 44
+        },
+        "class person": {
+          "recall": 0.776,
+          "n": 2686
+        },
+        "class truck": {
+          "recall": 0.808,
+          "n": 344
+        },
+        "other object within 1.5 m in range: no": {
+          "recall": 0.878,
+          "n": 3744
+        },
+        "other object within 1.5 m in range: yes": {
+          "recall": 0.724,
+          "n": 2640
+        },
+        "radial speed 0.3-1": {
+          "recall": 0.822,
+          "n": 2593
+        },
+        "radial speed < 0.3": {
+          "recall": 0.815,
+          "n": 999
+        },
+        "radial speed > 1": {
+          "recall": 0.807,
+          "n": 2792
+        },
+        "range 8-16 m": {
+          "recall": 0.802,
+          "n": 3570
+        },
+        "range < 8 m": {
+          "recall": 0.825,
+          "n": 1044
+        },
+        "range > 16 m": {
+          "recall": 0.833,
+          "n": 1770
+        },
+        "speed 0.25-0.5": {
+          "recall": 0.765,
+          "n": 119
+        },
+        "speed 0.5-1.5": {
+          "recall": 0.822,
+          "n": 3971
+        },
+        "speed < 0.25": {
+          "recall": 0.192,
+          "n": 3021
+        },
+        "speed > 1.5": {
+          "recall": 0.801,
+          "n": 2413
+        }
+      },
+      "matched_errors": {
+        "pairs": 5199,
+        "range_m": {
+          "bias": 0.061,
+          "rmse": 0.383,
+          "median_abs": 0.221
+        },
+        "azimuth_deg": {
+          "bias": 0.231,
+          "rmse": 2.6,
+          "median_abs": 1.822
+        },
+        "radial_velocity_mps_vs_label_difference": {
+          "bias": -0.017,
+          "rmse": 1.066,
+          "median_abs": 0.44
+        }
+      },
+      "recall_per_recording": {
+        "2019_05_09_mlms003": 0.711,
+        "2019_05_09_pbms004": 0.857,
+        "2019_05_29_bcms000": 0.886,
+        "2019_05_29_pbms007": 0.896,
+        "2019_05_29_mlms006": 0.805
+      }
+    },
+    "os_8look": {
+      "recall": 0.847,
+      "precision_lower_bound": 0.713,
+      "f1": 0.774,
+      "unmatched_per_frame": 0.485,
+      "recall_95_interval_over_recordings": [
+        0.775,
+        0.91
+      ],
+      "counts": {
+        "tp": 5405,
+        "fn": 979,
+        "unmatched": 2175,
+        "frames": 4485
+      },
+      "threshold_factor": 3.963,
+      "recall_at_gate_m": {
+        "1.0": 0.761,
+        "3.0": 0.857
+      },
+      "recall_by_group": {
+        "class car": {
+          "recall": 0.709,
+          "n": 268
+        },
+        "class cyclist": {
+          "recall": 0.883,
+          "n": 2904
+        },
+        "class motorbike": {
+          "recall": 0.971,
+          "n": 138
+        },
+        "class other": {
+          "recall": 0.523,
+          "n": 44
+        },
+        "class person": {
+          "recall": 0.824,
+          "n": 2686
+        },
+        "class truck": {
+          "recall": 0.814,
+          "n": 344
+        },
+        "other object within 1.5 m in range: no": {
+          "recall": 0.904,
+          "n": 3744
+        },
+        "other object within 1.5 m in range: yes": {
+          "recall": 0.765,
+          "n": 2640
+        },
+        "radial speed 0.3-1": {
+          "recall": 0.846,
+          "n": 2593
+        },
+        "radial speed < 0.3": {
+          "recall": 0.838,
+          "n": 999
+        },
+        "radial speed > 1": {
+          "recall": 0.851,
+          "n": 2792
+        },
+        "range 8-16 m": {
+          "recall": 0.835,
+          "n": 3570
+        },
+        "range < 8 m": {
+          "recall": 0.837,
+          "n": 1044
+        },
+        "range > 16 m": {
+          "recall": 0.875,
+          "n": 1770
+        },
+        "speed 0.25-0.5": {
+          "recall": 0.773,
+          "n": 119
+        },
+        "speed 0.5-1.5": {
+          "recall": 0.85,
+          "n": 3971
+        },
+        "speed < 0.25": {
+          "recall": 0.215,
+          "n": 3021
+        },
+        "speed > 1.5": {
+          "recall": 0.842,
+          "n": 2413
+        }
+      },
+      "matched_errors": {
+        "pairs": 5405,
+        "range_m": {
+          "bias": 0.052,
+          "rmse": 0.376,
+          "median_abs": 0.219
+        },
+        "azimuth_deg": {
+          "bias": 0.208,
+          "rmse": 2.571,
+          "median_abs": 1.789
+        },
+        "radial_velocity_mps_vs_label_difference": {
+          "bias": -0.006,
+          "rmse": 1.088,
+          "median_abs": 0.468
+        }
+      },
+      "recall_per_recording": {
+        "2019_05_09_mlms003": 0.736,
+        "2019_05_09_pbms004": 0.873,
+        "2019_05_29_bcms000": 0.901,
+        "2019_05_29_pbms007": 0.925,
+        "2019_05_29_mlms006": 0.879
+      }
+    }
+  },
+  "azimuth_variants": {
+    "calibrated_tdm": {
+      "pairs": 5199,
+      "bias": 0.231,
+      "rmse": 2.6,
+      "median_abs": 1.822
+    },
+    "calibrated_only": {
+      "pairs": 5258,
+      "bias": 0.252,
+      "rmse": 2.625,
+      "median_abs": 1.544
+    },
+    "tdm_only": {
+      "pairs": 5214,
+      "bias": -0.179,
+      "rmse": 2.611,
+      "median_abs": 1.895
+    },
+    "neither": {
+      "pairs": 5259,
+      "bias": -0.166,
+      "rmse": 2.609,
+      "median_abs": 1.689
+    }
+  },
+  "trackers": {
+    "doppler_ekf_original": {
+      "recall": 0.882,
+      "unmatched_per_frame": 0.495,
+      "position_rmse_m": 0.679,
+      "mota": 0.528,
+      "id_switches": 20,
+      "fragments": 41,
+      "mostly_tracked": "57/80",
+      "mean_ospa_m": 2.48
+    },
+    "position_kf_original": {
+      "recall": 0.886,
+      "unmatched_per_frame": 0.503,
+      "position_rmse_m": 0.687,
+      "mota": 0.527,
+      "id_switches": 20,
+      "fragments": 40,
+      "mostly_tracked": "55/80",
+      "mean_ospa_m": 2.488
+    },
+    "doppler_ekf_tuned": {
+      "recall": 0.868,
+      "unmatched_per_frame": 0.377,
+      "position_rmse_m": 0.667,
+      "mota": 0.598,
+      "id_switches": 17,
+      "fragments": 39,
+      "mostly_tracked": "57/80",
+      "mean_ospa_m": 2.359
+    },
+    "position_kf_tuned": {
+      "recall": 0.872,
+      "unmatched_per_frame": 0.383,
+      "position_rmse_m": 0.673,
+      "mota": 0.597,
+      "id_switches": 18,
+      "fragments": 41,
+      "mostly_tracked": "54/80",
+      "mean_ospa_m": 2.371
+    },
+    "doppler_ekf_tuned_long_coasting": {
+      "recall": 0.911,
+      "unmatched_per_frame": 0.586,
+      "position_rmse_m": 0.679,
+      "mota": 0.495,
+      "id_switches": 5,
+      "fragments": 28,
+      "mostly_tracked": "66/80",
+      "mean_ospa_m": 2.442
+    },
+    "ca_original + original tracker": {
+      "recall": 0.778,
+      "unmatched_per_frame": 0.285,
+      "position_rmse_m": 0.723,
+      "mota": 0.573,
+      "id_switches": 27,
+      "fragments": 48,
+      "mostly_tracked": "43/80",
+      "mean_ospa_m": 2.52
+    }
+  },
+  "tracker_mota_per_recording": {
+    "doppler_ekf_original": {
+      "2019_05_09_mlms003": 0.525,
+      "2019_05_09_pbms004": 0.503,
+      "2019_05_29_bcms000": -0.22,
+      "2019_05_29_pbms007": 0.789,
+      "2019_05_29_mlms006": 0.66
+    },
+    "position_kf_original": {
+      "2019_05_09_mlms003": 0.543,
+      "2019_05_09_pbms004": 0.503,
+      "2019_05_29_bcms000": -0.267,
+      "2019_05_29_pbms007": 0.785,
+      "2019_05_29_mlms006": 0.653
+    },
+    "doppler_ekf_tuned": {
+      "2019_05_09_mlms003": 0.598,
+      "2019_05_09_pbms004": 0.567,
+      "2019_05_29_bcms000": 0.088,
+      "2019_05_29_pbms007": 0.782,
+      "2019_05_29_mlms006": 0.691
+    },
+    "position_kf_tuned": {
+      "2019_05_09_mlms003": 0.624,
+      "2019_05_09_pbms004": 0.567,
+      "2019_05_29_bcms000": 0.023,
+      "2019_05_29_pbms007": 0.779,
+      "2019_05_29_mlms006": 0.685
+    },
+    "doppler_ekf_tuned_long_coasting": {
+      "2019_05_09_mlms003": 0.51,
+      "2019_05_09_pbms004": 0.578,
+      "2019_05_29_bcms000": -0.599,
+      "2019_05_29_pbms007": 0.81,
+      "2019_05_29_mlms006": 0.617
+    },
+    "ca_original + original tracker": {
+      "2019_05_09_mlms003": 0.521,
+      "2019_05_09_pbms004": 0.536,
+      "2019_05_29_bcms000": 0.454,
+      "2019_05_29_pbms007": 0.673,
+      "2019_05_29_mlms006": 0.639
+    }
+  },
+  "synthetic_faults_on_measured_input": {
+    "none": {
+      "recall": 0.868,
+      "unmatched_per_frame": 0.377,
+      "position_rmse_m": 0.667,
+      "mota": 0.598,
+      "id_switches": 17,
+      "fragments": 39,
+      "mostly_tracked": "57/80",
+      "mean_ospa_m": 2.359
+    },
+    "no frames for 0.33 s every 5 s": {
+      "recall": 0.868,
+      "unmatched_per_frame": 0.373,
+      "position_rmse_m": 0.669,
+      "mota": 0.602,
+      "id_switches": 17,
+      "fragments": 40,
+      "mostly_tracked": "57/80",
+      "mean_ospa_m": 2.34
+    },
+    "no frames for 1.0 s every 5 s": {
+      "recall": 0.862,
+      "unmatched_per_frame": 0.347,
+      "position_rmse_m": 0.681,
+      "mota": 0.613,
+      "id_switches": 17,
+      "fragments": 43,
+      "mostly_tracked": "58/80",
+      "mean_ospa_m": 2.272
+    },
+    "no detections in 10 frames every 5 s": {
+      "recall": 0.821,
+      "unmatched_per_frame": 0.358,
+      "position_rmse_m": 0.675,
+      "mota": 0.56,
+      "id_switches": 48,
+      "fragments": 68,
+      "mostly_tracked": "53/80",
+      "mean_ospa_m": 2.483
+    },
+    "no detections in 30 frames every 5 s": {
+      "recall": 0.72,
+      "unmatched_per_frame": 0.31,
+      "position_rmse_m": 0.663,
+      "mota": 0.494,
+      "id_switches": 41,
+      "fragments": 64,
+      "mostly_tracked": "41/80",
+      "mean_ospa_m": 2.737
+    },
+    "no detections in 30 frames, long coasting": {
+      "recall": 0.886,
+      "unmatched_per_frame": 0.529,
+      "position_rmse_m": 0.69,
+      "mota": 0.509,
+      "id_switches": 12,
+      "fragments": 38,
+      "mostly_tracked": "64/80",
+      "mean_ospa_m": 2.418
+    },
+    "time stamp noise 5 ms": {
+      "recall": 0.868,
+      "unmatched_per_frame": 0.378,
+      "position_rmse_m": 0.67,
+      "mota": 0.597,
+      "id_switches": 17,
+      "fragments": 41,
+      "mostly_tracked": "57/80",
+      "mean_ospa_m": 2.36
+    },
+    "time stamp noise 15 ms": {
+      "recall": 0.868,
+      "unmatched_per_frame": 0.378,
+      "position_rmse_m": 0.672,
+      "mota": 0.598,
+      "id_switches": 17,
+      "fragments": 43,
+      "mostly_tracked": "57/80",
+      "mean_ospa_m": 2.36
+    },
+    "position noise 0.25 m per point": {
+      "recall": 0.862,
+      "unmatched_per_frame": 0.383,
+      "position_rmse_m": 0.675,
+      "mota": 0.587,
+      "id_switches": 19,
+      "fragments": 38,
+      "mostly_tracked": "59/80",
+      "mean_ospa_m": 2.374
+    },
+    "position noise 0.50 m per point": {
+      "recall": 0.855,
+      "unmatched_per_frame": 0.363,
+      "position_rmse_m": 0.683,
+      "mota": 0.594,
+      "id_switches": 21,
+      "fragments": 42,
+      "mostly_tracked": "58/80",
+      "mean_ospa_m": 2.366
+    }
+  },
+  "static_objects_without_mti": {
+    "object_frames": 616,
+    "static_points_per_frame": 21.634,
+    "point_within_1m": 0.597,
+    "by_chance": 0.115
+  }
+}
