@@ -9,3 +9,5 @@ dist/
 
 # downloaded datasets and derived files
 /data/
+.coverage
+out/
