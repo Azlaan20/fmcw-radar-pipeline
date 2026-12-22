@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (December 2026)
+
+### Security
+- Python 3.11 is now the oldest supported version. Python 3.10 reached its end of life, and the last Pillow release for it has known vulnerabilities. The other pinned versions are unchanged.
+- Code scanning with CodeQL and monthly dependency updates
+
 ## 0.2.0 (December 2026)
 
 ### Added
