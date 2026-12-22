@@ -110,3 +110,6 @@ class PipelineConfig:
     meas_noise: tuple = field(default=(0.6, 0.6))    # std [m] of a cluster centroid in x and y
     vr_noise: float = 1.0                            # std [m/s] of the cluster radial velocity (spread over an extended object)
     use_doppler: bool = True                         # fuse radial velocity in the tracker (EKF)
+    cfar_looks: int = 1                 # channels averaged into the CFAR map; 1 = original threshold (METHODOLOGY.md)
+    moving_threshold: float | None = None    # [m/s] drop slower points; None = half a Doppler bin, only with MTI
+    velocity_ambiguity: float | None = None  # [m/s] full unambiguous span; wraps the Doppler innovation

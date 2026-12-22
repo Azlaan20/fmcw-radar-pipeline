@@ -60,15 +60,18 @@ class MultiTargetTracker:
         self.cfg = cfg
         self.dt = dt
         self.tracks: list[Track] = []
-        q = cfg.process_noise
-        self.F = np.array([[1, 0, dt, 0], [0, 1, 0, dt], [0, 0, 1, 0], [0, 0, 0, 1]], float)
-        # discrete white-noise acceleration model
-        g = np.array([[dt**3 / 3, dt**2 / 2], [dt**2 / 2, dt]])
-        self.Q = q * np.block([[g[0, 0] * np.eye(2), g[0, 1] * np.eye(2)],
-                               [g[1, 0] * np.eye(2), g[1, 1] * np.eye(2)]])
+        self._set_motion(dt)
         self.R = np.diag(np.square(cfg.meas_noise))
 
     # -- helpers -------------------------------------------------------------
+    def _set_motion(self, dt: float):
+        """Constant-velocity model with discrete white-noise acceleration for a step of ``dt`` seconds."""
+        q = self.cfg.process_noise
+        self.F = np.array([[1, 0, dt, 0], [0, 1, 0, dt], [0, 0, 1, 0], [0, 0, 0, 1]], float)
+        g = np.array([[dt**3 / 3, dt**2 / 2], [dt**2 / 2, dt]])
+        self.Q = q * np.block([[g[0, 0] * np.eye(2), g[0, 1] * np.eye(2)],
+                               [g[1, 0] * np.eye(2), g[1, 1] * np.eye(2)]])
+
     def _predict(self):
         for t in self.tracks:
             t.x = self.F @ t.x
@@ -93,6 +96,9 @@ class MultiTargetTracker:
         ])
         R = np.diag([*np.square(self.cfg.meas_noise), self.cfg.vr_noise**2])
         y = np.array([c.x - px, c.y - py, c.vr - vr])
+        span = self.cfg.velocity_ambiguity
+        if span:
+            y[2] = (y[2] + span / 2) % span - span / 2      # Doppler is only known modulo the unambiguous span
         S = Hj @ t.P @ Hj.T + R
         K = t.P @ Hj.T @ np.linalg.inv(S)
         t.x = t.x + K @ y
@@ -108,7 +114,12 @@ class MultiTargetTracker:
         return Track(np.array([c.x, c.y, v0[0], v0[1]]), P)
 
     # -- main step -----------------------------------------------------------
-    def step(self, clusters: list[Cluster]) -> list[Track]:
+    def step(self, clusters: list[Cluster], dt: float | None = None) -> list[Track]:
+        """Advance by ``dt`` seconds (default: the frame period) and process the clusters of the new frame."""
+        dt = self.dt if dt is None else dt
+        if not (np.isfinite(dt) and dt > 0):
+            raise ValueError(f"time step must be positive, got {dt}")
+        self._set_motion(dt)
         self._predict()
         Z = np.array([[c.x, c.y] for c in clusters]).reshape(-1, 2)
         n_t, n_z = len(self.tracks), len(Z)

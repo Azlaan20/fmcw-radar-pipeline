@@ -123,7 +123,7 @@ def fig_cfar(snr_db, pd, theory, out):
     ax.plot(snr_db, pd["ca"], "o", ms=4, label="CA-CFAR, Monte Carlo")
     ax.plot(snr_db, pd["os"], "s", ms=4, label="OS-CFAR, Monte Carlo")
     ax.set_xlabel("SNR [dB]"); ax.set_ylabel("probability of detection")
-    ax.set_title(r"CFAR validation, $P_{fa}=10^{-3}$, 140 training cells")
+    ax.set_title(r"CFAR validation, $P_{fa}=10^{-3}$, 248 training cells")
     ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(out / "cfar_pd_vs_snr.png"); plt.close(fig)
 
 
