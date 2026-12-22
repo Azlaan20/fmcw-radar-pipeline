@@ -1,6 +1,6 @@
 """Adapter for the University of Washington raw-ADC dataset (TI AWR1843, 2 TX x 4 RX, TDM-MIMO).
 
-Source: doi:10.21227/xm40-jx59, CC BY 4.0. See DATASET.md for provenance and limitations.
+Source: doi:10.21227/xm40-jx59, CC BY 4.0. See docs/DATASET.md for provenance and limitations.
 
 File layout per recording (inside the ZIP written by scripts/download_uw.py, or a folder of the same shape):
     Automotive/<recording>/radar_raw_frame/<6-digit frame>.mat    adcData, complex, (samples, chirps, rx, tx)
@@ -9,6 +9,7 @@ File layout per recording (inside the ZIP written by scripts/download_uw.py, or 
 Conventions: x to the right, y along boresight, metres, which is the convention of this package.
 The files carry no time stamps. Time is the frame number times the nominal frame period of 1/30 s.
 """
+
 from __future__ import annotations
 
 import io
@@ -25,7 +26,7 @@ from scipy.io import loadmat
 from ..config import RadarConfig
 
 FRAME_PERIOD = 1.0 / 30.0
-SHAPE = (128, 255, 4, 2)                   # samples, chirps, receivers, transmitters
+SHAPE = (128, 255, 4, 2)  # samples, chirps, receivers, transmitters
 CLASSES = {0: "person", 2: "car", 3: "motorbike", 5: "bus", 7: "truck", 80: "cyclist"}
 LABEL_COLUMNS = 6
 _NAME = re.compile(r"(radar_raw_frame|text_labels)/(\d+)\.(mat|csv)$")
@@ -39,9 +40,9 @@ def uw_radar_config() -> RadarConfig:
 @dataclass
 class Frame:
     index: int
-    time: float                # [s], nominal
-    raw: np.ndarray            # (virtual channel, chirp, sample)
-    labels: np.ndarray         # (N, 6): uid, class, x, y, width, length
+    time: float  # [s], nominal
+    raw: np.ndarray  # (virtual channel, chirp, sample)
+    labels: np.ndarray  # (N, 6): uid, class, x, y, width, length
 
 
 def parse_labels(text: str) -> np.ndarray:

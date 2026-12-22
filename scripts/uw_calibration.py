@@ -6,6 +6,7 @@ Snapshots: the strongest moving cell near each labelled object (every 4th frame,
 The channel phases come from the development split only. The azimuth reference of the test uses the two
 transmitter groups separately and adds their spectra without phase, so no Doppler phase can enter it.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -62,10 +63,13 @@ def angle_test(cfg, info: np.ndarray, s: np.ndarray, phases: np.ndarray) -> dict
     v, ref, out = info[:, 0], tdm_free_azimuth(cfg, s), {"targets": len(s)}
     for name, vel in (("without_tdm_correction", [None] * len(s)), ("with_tdm_correction", v)):
         e = np.array([estimate_azimuth(cfg, a, b) for a, b in zip(s, vel)]) - ref
-        ok = np.abs(e) < 0.2                           # leaves out ambiguous peaks of the two-target case
+        ok = np.abs(e) < 0.2  # leaves out ambiguous peaks of the two-target case
         slope = np.polyfit(v[ok], e[ok], 1)[0]
-        out[name] = {"used": int(ok.sum()), "slope_deg_per_mps": round(float(np.degrees(slope)), 2),
-                     "sd_deg": round(float(np.degrees(e[ok].std())), 2)}
+        out[name] = {
+            "used": int(ok.sum()),
+            "slope_deg_per_mps": round(float(np.degrees(slope)), 2),
+            "sd_deg": round(float(np.degrees(e[ok].std())), 2),
+        }
     e = ref - info[:, 1]
     ok = np.abs(e) < 0.3
     out["tdm_free_minus_label_slope_deg_per_mps"] = round(float(np.degrees(np.polyfit(v[ok], e[ok], 1)[0])), 2)
@@ -82,13 +86,22 @@ def main() -> None:
     conf, cfg = json.loads((ROOT / "configs" / "uw_benchmark.json").read_text()), uw_radar_config()
     phases = np.radians(conf["channel_phases_deg"])
     with ProcessPoolExecutor(args.workers) as pool:
-        data = [d for d in pool.map(snapshots, [args.data_dir / f"{n}.zip" for n in conf["splits"][args.split]]) if len(d[1]) >= 40]
+        data = [
+            d
+            for d in pool.map(snapshots, [args.data_dir / f"{n}.zip" for n in conf["splits"][args.split]])
+            if len(d[1]) >= 40
+        ]
     est = lambda info, s: [round(float(x), 1) for x in np.degrees(estimate_channel_phases(cfg, s, info[:, 0]))]
-    out = {"split": args.split, "frozen_channel_phases_deg": conf["channel_phases_deg"],
-           "phases_estimated_here_deg": {"all": est(np.vstack([d[1] for d in data]), np.vstack([d[2] for d in data])),
-                                         **{n: est(i, s) for n, i, s in data}},
-           "theory_tx_phase_step_deg_per_mps": round(float(np.degrees(4 * np.pi * cfg.chirp_period / cfg.wavelength)), 1),
-           "azimuth_against_tdm_free_estimate": {n: angle_test(cfg, i, s, phases) for n, i, s in data}}
+    out = {
+        "split": args.split,
+        "frozen_channel_phases_deg": conf["channel_phases_deg"],
+        "phases_estimated_here_deg": {
+            "all": est(np.vstack([d[1] for d in data]), np.vstack([d[2] for d in data])),
+            **{n: est(i, s) for n, i, s in data},
+        },
+        "theory_tx_phase_step_deg_per_mps": round(float(np.degrees(4 * np.pi * cfg.chirp_period / cfg.wavelength)), 1),
+        "azimuth_against_tdm_free_estimate": {n: angle_test(cfg, i, s, phases) for n, i, s in data},
+    }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(out, indent=2))

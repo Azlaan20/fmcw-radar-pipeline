@@ -1,4 +1,5 @@
 """Range / Doppler / angle processing of the raw IF cube."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ class RadarCube:
     """Complex range-Doppler data per virtual channel, shape (V, D, R)."""
 
     data: np.ndarray
-    power_db: np.ndarray            # non-coherently integrated RD map, shape (D, R)
+    power_db: np.ndarray  # non-coherently integrated RD map, shape (D, R)
 
 
 def range_doppler(cfg: RadarConfig, raw: np.ndarray, remove_static: bool = False) -> RadarCube:
@@ -43,8 +44,9 @@ def tdm_doppler_compensation(cfg: RadarConfig, snapshot: np.ndarray, velocity: f
     return snapshot * corr
 
 
-def estimate_azimuth(cfg: RadarConfig, snapshot: np.ndarray, velocity: float | None = None,
-                     refine: bool = True) -> float:
+def estimate_azimuth(
+    cfg: RadarConfig, snapshot: np.ndarray, velocity: float | None = None, refine: bool = True
+) -> float:
     """Azimuth [rad] from one virtual-array snapshot via a zero-padded FFT.
 
     The FFT peak is refined with parabolic interpolation on the magnitude.

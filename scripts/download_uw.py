@@ -10,6 +10,7 @@ show members of the public. The CRC-32 values of the original archive are kept, 
 Dataset: X. Gao, Y. Luo, G. Xing, S. Roy, H. Liu, "Raw ADC Data of 77GHz MMWave radar for Automotive Object
 Detection", IEEE DataPort, 2022, doi:10.21227/xm40-jx59, licence CC BY 4.0.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -25,8 +26,8 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import pairwise
 from pathlib import Path
 
-FILE_ID = "1OfqXXgoFg6xRYZkRqPJye4cQ29Fomh3l"          # link published in the authors' GitHub README
-ARCHIVE_SIZE = 15_798_165_115                          # bytes; a different size means a different version
+FILE_ID = "1OfqXXgoFg6xRYZkRqPJye4cQ29Fomh3l"  # link published in the authors' GitHub README
+ARCHIVE_SIZE = 15_798_165_115  # bytes; a different size means a different version
 MANIFEST = Path(__file__).resolve().parents[1] / "configs" / "uw_manifest.json"
 CHUNK = 16 * 1024 * 1024
 
@@ -35,8 +36,11 @@ class RemoteArchive:
     def __init__(self) -> None:
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.opener.addheaders = [("User-Agent", "Mozilla/5.0")]
-        page = self.opener.open(f"https://drive.usercontent.google.com/download?id={FILE_ID}&export=download",
-                                timeout=60).read().decode("utf8", "replace")
+        page = (
+            self.opener.open(f"https://drive.usercontent.google.com/download?id={FILE_ID}&export=download", timeout=60)
+            .read()
+            .decode("utf8", "replace")
+        )
         fields = dict(re.findall(r'name="(\w+)" value="([^"]*)"', page))
         if "confirm" not in fields:
             raise RuntimeError("Google Drive did not offer the file (quota or changed page). Try again later.")
@@ -63,21 +67,21 @@ class RemoteArchive:
         """Central directory entries (ZIP64 aware)."""
         tail = self.read(ARCHIVE_SIZE - 65536, ARCHIVE_SIZE)
         i = tail.rfind(b"PK\x06\x06")
-        cd_size, cd_offset = struct.unpack("<QQ", tail[i + 40:i + 56])
+        cd_size, cd_offset = struct.unpack("<QQ", tail[i + 40 : i + 56])
         cd = self.read(cd_offset, cd_offset + cd_size)
         entries, p = [], 0
-        while cd[p:p + 4] == b"PK\x01\x02":
-            csize, usize, n_name, n_extra, n_comment = struct.unpack("<IIHHH", cd[p + 20:p + 34])
-            offset, = struct.unpack("<I", cd[p + 42:p + 46])
-            name = cd[p + 46:p + 46 + n_name].decode()
-            extra, q = cd[p + 46 + n_name:p + 46 + n_name + n_extra], 0
+        while cd[p : p + 4] == b"PK\x01\x02":
+            csize, usize, n_name, n_extra, n_comment = struct.unpack("<IIHHH", cd[p + 20 : p + 34])
+            (offset,) = struct.unpack("<I", cd[p + 42 : p + 46])
+            name = cd[p + 46 : p + 46 + n_name].decode()
+            extra, q = cd[p + 46 + n_name : p + 46 + n_name + n_extra], 0
             while q + 4 <= len(extra):
-                tag, size = struct.unpack("<HH", extra[q:q + 4])
+                tag, size = struct.unpack("<HH", extra[q : q + 4])
                 if tag == 1 and offset == 0xFFFFFFFF:
                     skip = 8 * (usize == 0xFFFFFFFF) + 8 * (csize == 0xFFFFFFFF)
-                    offset, = struct.unpack("<Q", extra[q + 4 + skip:q + 12 + skip])
+                    (offset,) = struct.unpack("<Q", extra[q + 4 + skip : q + 12 + skip])
                 q += 4 + size
-            entries.append({"name": name, "offset": offset, "header": cd[p:p + 46]})
+            entries.append({"name": name, "offset": offset, "header": cd[p : p + 46]})
             p += 46 + n_name + n_extra + n_comment
         entries.sort(key=lambda e: e["offset"])
         for a, b in pairwise(entries):
@@ -92,7 +96,7 @@ def fetch_recording(arc: RemoteArchive, entries: list[dict], name: str, out: Pat
     chosen = [e for e in entries if e["name"].startswith(prefixes) and not e["name"].endswith("/")]
     if not chosen:
         raise ValueError(f"unknown recording: {name}")
-    spans: list[list[int]] = []                        # merge neighbours into large reads
+    spans: list[list[int]] = []  # merge neighbours into large reads
     for e in chosen:
         if spans and spans[-1][1] == e["offset"] and e["end"] - spans[-1][0] <= CHUNK:
             spans[-1][1] = e["end"]
@@ -125,8 +129,11 @@ def fetch_recording(arc: RemoteArchive, entries: list[dict], name: str, out: Pat
 
 def sha256(path: Path) -> str:
     with path.open("rb") as fh:
-        return hashlib.file_digest(fh, "sha256").hexdigest() if hasattr(hashlib, "file_digest") \
+        return (
+            hashlib.file_digest(fh, "sha256").hexdigest()
+            if hasattr(hashlib, "file_digest")
             else hashlib.sha256(fh.read()).hexdigest()
+        )
 
 
 def main() -> None:

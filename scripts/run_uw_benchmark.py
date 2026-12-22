@@ -5,6 +5,7 @@
 
 Definitions, thresholds and the split are fixed in configs/uw_benchmark.json and docs/PROTOCOL_UW.md.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,13 +41,22 @@ AZ_COLUMNS = {"calibrated_tdm": 8, "calibrated_only": 9, "tdm_only": 10, "neithe
 
 def pipeline_config(det: dict, trk: dict | None = None) -> PipelineConfig:
     trk = trk or {}
-    return PipelineConfig(cfar_kind=det["kind"], pfa=det["pfa"], cfar_looks=det["looks"], dbscan_eps=det["dbscan_eps"],
-                          velocity_ambiguity=SPAN, **trk)
+    return PipelineConfig(
+        cfar_kind=det["kind"],
+        pfa=det["pfa"],
+        cfar_looks=det["looks"],
+        dbscan_eps=det["dbscan_eps"],
+        velocity_ambiguity=SPAN,
+        **trk,
+    )
 
 
 def threshold(det: dict) -> float:
-    return ca_alpha(N_TRAIN, det["pfa"], det["looks"]) if det["kind"] == "ca" \
+    return (
+        ca_alpha(N_TRAIN, det["pfa"], det["looks"])
+        if det["kind"] == "ca"
         else os_alpha(N_TRAIN, RANK, det["pfa"], det["looks"])
+    )
 
 
 class Recording:
@@ -64,8 +74,11 @@ class Recording:
 
     def inside(self, xy: np.ndarray) -> np.ndarray:
         g, r = self.conf["region"], np.hypot(xy[:, 0], xy[:, 1])
-        return (np.abs(np.degrees(np.arctan2(xy[:, 0], xy[:, 1]))) <= g["max_abs_azimuth_deg"]) \
-            & (r >= g["min_range_m"]) & (r <= g["max_range_m"])
+        return (
+            (np.abs(np.degrees(np.arctan2(xy[:, 0], xy[:, 1]))) <= g["max_abs_azimuth_deg"])
+            & (r >= g["min_range_m"])
+            & (r <= g["max_range_m"])
+        )
 
     def moving(self, k: int) -> np.ndarray:
         lim = self.conf["moving_speed_mps"]
@@ -75,7 +88,7 @@ class Recording:
         """Clusters per frame. ``noise`` adds synthetic Gaussian errors [m] to every measured point."""
         cfg, alpha = pipeline_config(det), threshold(det)
         rng, col, out = np.random.default_rng(seed), 3 if det["kind"] == "ca" else 4, []
-        vmin = 0.13                                     # two Doppler bins: leakage of the Hann window after MTI
+        vmin = 0.13  # two Doppler bins: leakage of the Hann window after MTI
         for a, b in zip(self.start, self.stop):
             p = self.peaks[a:b]
             p = p[(p[:, col] > alpha) & (np.abs(p[:, 7]) > vmin)]
@@ -108,7 +121,10 @@ def score_detector(rec: Recording, det: dict, az: str = "calibrated_tdm") -> dic
             hit, v = i in pairs, rec.velocity.get((k, int(row[0])))
             if v is not None:
                 sp, vr = float(np.hypot(*v)), float(v @ row[2:4] / rng_all[i])
-                strata["speed " + ("< 0.25" if sp < 0.25 else "0.25-0.5" if sp < 0.5 else "0.5-1.5" if sp < 1.5 else "> 1.5")][hit] += 1
+                strata[
+                    "speed "
+                    + ("< 0.25" if sp < 0.25 else "0.25-0.5" if sp < 0.5 else "0.5-1.5" if sp < 1.5 else "> 1.5")
+                ][hit] += 1
             if not mov[i]:
                 continue
             c["tp" if hit else "fn"] += 1
@@ -124,11 +140,14 @@ def score_detector(rec: Recording, det: dict, az: str = "calibrated_tdm") -> dic
     return {"counts": c, "tight": tight, "errors": err, "strata": dict(strata)}
 
 
-def score_tracker(rec: Recording, clusters: list[list], trk: dict, drop: set[int] | None = None,
-                  jitter: float = 0.0, seed: int = 0) -> dict:
+def score_tracker(
+    rec: Recording, clusters: list[list], trk: dict, drop: set[int] | None = None, jitter: float = 0.0, seed: int = 0
+) -> dict:
     """Replay clusters through the tracker. Dropped frames are not delivered at all; the tracker sees a longer step."""
     rng = np.random.default_rng(seed)
-    tracker = MultiTargetTracker(pipeline_config(rec.conf["detectors"][rec.conf["primary_detector"]], trk), FRAME_PERIOD)
+    tracker = MultiTargetTracker(
+        pipeline_config(rec.conf["detectors"][rec.conf["primary_detector"]], trk), FRAME_PERIOD
+    )
     refs, tracks, ignore, dist, last_t = [], [], [], [], None
     current: list = []
     for n, (k, cl) in enumerate(zip(rec.frames, clusters)):
@@ -148,7 +167,9 @@ def score_tracker(rec: Recording, clusters: list[list], trk: dict, drop: set[int
         refs.append({int(r[0]): r[2:4] for r in lab})
         ignore.append({int(r[0]) for r, m in zip(lab, mov) if not m})
         tracks.append(est)
-        dist.append(ospa(lab[mov, 2:4], np.array(list(est.values())).reshape(-1, 2), c=5.0) if mov.any() or est else 0.0)
+        dist.append(
+            ospa(lab[mov, 2:4], np.array(list(est.values())).reshape(-1, 2), c=5.0) if mov.any() or est else 0.0
+        )
     out = track_metrics(refs, tracks, rec.conf["gate_m"], ignore)
     out["ospa_sum"] = float(np.sum(dist))
     return out
@@ -168,8 +189,10 @@ def static_objects(folder: Path, name: str, conf: dict) -> dict | None:
         return None
     full, rec = Recording(folder, name, conf), Recording(folder, f"{name}_static", conf)
     rng, det = np.random.default_rng(0), conf["detectors"][conf["primary_detector"]]
-    lim, out = np.radians(conf["region"]["max_abs_azimuth_deg"]), {"n": 0, "hit": 0, "chance_hit": 0.0, "static_points": 0,
-                                                                   "frames": len(rec.frames)}
+    lim, out = (
+        np.radians(conf["region"]["max_abs_azimuth_deg"]),
+        {"n": 0, "hit": 0, "chance_hit": 0.0, "static_points": 0, "frames": len(rec.frames)},
+    )
     for k, a, b in zip(rec.frames, rec.start, rec.stop):
         p = rec.peaks[a:b]
         p = p[(p[:, 3 if det["kind"] == "ca" else 4] > threshold(det)) & (np.abs(p[:, 7]) <= 0.13)]
@@ -207,7 +230,9 @@ def evaluate(args: tuple) -> tuple[str, dict]:
     cl, trackers = rec.clusters(prim), conf["trackers"]
     out["trackers"] = {t: score_tracker(rec, cl, trackers[t]) for t in trackers}
     orig = conf["detectors"]["ca_original"]
-    out["trackers"]["ca_original + original tracker"] = score_tracker(rec, rec.clusters(orig), trackers["doppler_ekf_original"])
+    out["trackers"]["ca_original + original tracker"] = score_tracker(
+        rec, rec.clusters(orig), trackers["doppler_ekf_original"]
+    )
     best, n = trackers[conf["primary_tracker"]], len(rec.frames)
     out["fault_injection"] = {
         "none": out["trackers"][conf["primary_tracker"]],
@@ -215,13 +240,19 @@ def evaluate(args: tuple) -> tuple[str, dict]:
         "no frames for 1.0 s every 5 s": score_tracker(rec, cl, best, bursts(n, 30)),
         "no detections in 10 frames every 5 s": score_tracker(rec, blank(cl, bursts(n, 10)), best),
         "no detections in 30 frames every 5 s": score_tracker(rec, blank(cl, bursts(n, 30)), best),
-        "no detections in 30 frames, long coasting": score_tracker(rec, blank(cl, bursts(n, 30)), trackers["doppler_ekf_tuned_long_coasting"]),
+        "no detections in 30 frames, long coasting": score_tracker(
+            rec, blank(cl, bursts(n, 30)), trackers["doppler_ekf_tuned_long_coasting"]
+        ),
         "time stamp noise 5 ms": score_tracker(rec, cl, best, jitter=0.005),
         "time stamp noise 15 ms": score_tracker(rec, cl, best, jitter=0.015),
         "position noise 0.25 m per point": score_tracker(rec, rec.clusters(prim, noise=0.25), best),
-        "position noise 0.50 m per point": score_tracker(rec, rec.clusters(prim, noise=0.50), best)}
-    out["n"] = {"frames": n, "labelled_objects": sum(len(v) for v in rec.labels.values()),
-                "moving_objects": int(sum(rec.moving(k).sum() for k in rec.frames))}
+        "position noise 0.50 m per point": score_tracker(rec, rec.clusters(prim, noise=0.50), best),
+    }
+    out["n"] = {
+        "frames": n,
+        "labelled_objects": sum(len(v) for v in rec.labels.values()),
+        "moving_objects": int(sum(rec.moving(k).sum() for k in rec.frames)),
+    }
     out["static"] = static_objects(folder, name, conf)
     return name, out
 
@@ -239,8 +270,14 @@ def error_summary(e: list) -> dict:
     if not len(a):
         return {"pairs": 0}
     names = ("range_m", "azimuth_deg", "radial_velocity_mps_vs_label_difference")
-    return {"pairs": len(a)} | {n: {"bias": float(a[:, i].mean()), "rmse": float(np.sqrt(np.mean(a[:, i] ** 2))),
-                                    "median_abs": float(np.median(np.abs(a[:, i])))} for i, n in enumerate(names)}
+    return {"pairs": len(a)} | {
+        n: {
+            "bias": float(a[:, i].mean()),
+            "rmse": float(np.sqrt(np.mean(a[:, i] ** 2))),
+            "median_abs": float(np.median(np.abs(a[:, i]))),
+        }
+        for i, n in enumerate(names)
+    }
 
 
 def pool_counts(parts: list[dict]) -> dict:
@@ -265,24 +302,40 @@ def report(res: dict[str, dict], conf: dict) -> dict:
                 strata[k][0] += miss
                 strata[k][1] += hit
         out["detectors"][d] = rates(c) | {
-            "recall_95_interval_over_recordings": [lo, hi], "counts": c, "threshold_factor": threshold(conf["detectors"][d]),
-            "recall_at_gate_m": {g: sum(p["tight"][g] for p in parts) / max(c["tp"] + c["fn"], 1) for g in ("1.0", "3.0")},
+            "recall_95_interval_over_recordings": [lo, hi],
+            "counts": c,
+            "threshold_factor": threshold(conf["detectors"][d]),
+            "recall_at_gate_m": {
+                g: sum(p["tight"][g] for p in parts) / max(c["tp"] + c["fn"], 1) for g in ("1.0", "3.0")
+            },
             "recall_by_group": {k: {"recall": h / (m + h), "n": m + h} for k, (m, h) in sorted(strata.items())},
             "matched_errors": error_summary([e for p in parts for e in p["errors"]]),
-            "recall_per_recording": {n: rates(p["counts"])["recall"] for n, p in zip(names, parts)}}
+            "recall_per_recording": {n: rates(p["counts"])["recall"] for n, p in zip(names, parts)},
+        }
     for a in AZ_COLUMNS:
         s = error_summary([e for n in names for e in res[n]["angle"][a]])
         out["azimuth_variants"][a] = {"pairs": s["pairs"], **s.get("azimuth_deg", {})}
     out["trackers"] = {t: track_summary([res[n]["trackers"][t] for n in names]) for t in res[names[0]]["trackers"]}
-    out["tracker_mota_per_recording"] = {t: {n: summarise_tracks([res[n]["trackers"][t]])["mota"] for n in names if res[n]["trackers"][t]["object_frames"]}
-                                         for t in res[names[0]]["trackers"]}
-    out["synthetic_faults_on_measured_input"] = {t: track_summary([res[n]["fault_injection"][t] for n in names])
-                                                 for t in res[names[0]]["fault_injection"]}
+    out["tracker_mota_per_recording"] = {
+        t: {
+            n: summarise_tracks([res[n]["trackers"][t]])["mota"]
+            for n in names
+            if res[n]["trackers"][t]["object_frames"]
+        }
+        for t in res[names[0]]["trackers"]
+    }
+    out["synthetic_faults_on_measured_input"] = {
+        t: track_summary([res[n]["fault_injection"][t] for n in names]) for t in res[names[0]]["fault_injection"]
+    }
     st = [res[n]["static"] for n in names if res[n]["static"]]
     if st:
         t = {k: sum(p[k] for p in st) for k in st[0]}
-        out["static_objects_without_mti"] = {"object_frames": t["n"], "static_points_per_frame": t["static_points"] / t["frames"],
-                                             "point_within_1m": t["hit"] / max(t["n"], 1), "by_chance": t["chance_hit"] / max(t["n"], 1)}
+        out["static_objects_without_mti"] = {
+            "object_frames": t["n"],
+            "static_points_per_frame": t["static_points"] / t["frames"],
+            "point_within_1m": t["hit"] / max(t["n"], 1),
+            "by_chance": t["chance_hit"] / max(t["n"], 1),
+        }
     return rounded(out)
 
 

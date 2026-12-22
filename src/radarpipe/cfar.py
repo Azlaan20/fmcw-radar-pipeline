@@ -1,4 +1,5 @@
 """2-D CFAR detectors on a range-Doppler power map (linear power in, mask out)."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -14,7 +15,7 @@ def _ring_kernel(guard: tuple, train: tuple) -> np.ndarray:
     tr, td = train
     h_r, h_d = gr + tr, gd + td
     k = np.ones((2 * h_d + 1, 2 * h_r + 1), dtype=bool)
-    k[td:td + 2 * gd + 1, tr:tr + 2 * gr + 1] = False
+    k[td : td + 2 * gd + 1, tr : tr + 2 * gr + 1] = False
     return k
 
 
@@ -67,6 +68,7 @@ def os_alpha(n_train: int, rank: int, pfa: float, looks: int = 1) -> float:
     def f(alpha):
         i = np.arange(rank)
         return np.sum(np.log((n_train - i) / (n_train - i + alpha))) - np.log(pfa)
+
     return brentq(f, 1e-6, 1e6)
 
 
@@ -82,14 +84,15 @@ def os_cfar(power: np.ndarray, guard=(2, 2), train=(8, 4), pfa=1e-5, rank_frac=0
     hd, hr = kernel.shape[0] // 2, kernel.shape[1] // 2
     padded = np.pad(power, ((hd, hd), (0, 0)), mode="wrap")
     padded = np.pad(padded, ((0, 0), (hr, hr)), mode="reflect")
-    win = np.lib.stride_tricks.sliding_window_view(padded, kernel.shape)   # (D, R, kd, kr)
-    cells = win[..., kernel]                                                # (D, R, n_train)
+    win = np.lib.stride_tricks.sliding_window_view(padded, kernel.shape)  # (D, R, kd, kr)
+    cells = win[..., kernel]  # (D, R, n_train)
     kth = np.partition(cells, rank - 1, axis=-1)[..., rank - 1]
     return power > alpha * kth
 
 
-def threshold_ratio(power: np.ndarray, cells: np.ndarray, kind: str, guard=(2, 2), train=(8, 4),
-                    rank_frac=0.75) -> np.ndarray:
+def threshold_ratio(
+    power: np.ndarray, cells: np.ndarray, kind: str, guard=(2, 2), train=(8, 4), rank_frac=0.75
+) -> np.ndarray:
     """Power divided by the CFAR noise estimate at the given (doppler, range) cells.
 
     ``threshold_ratio(...) > alpha`` is the same decision as the full detectors above, so one pass over the
@@ -99,11 +102,11 @@ def threshold_ratio(power: np.ndarray, cells: np.ndarray, kind: str, guard=(2, 2
     off_d, off_r = np.nonzero(kernel)
     d = (cells[:, :1] + off_d - kernel.shape[0] // 2) % power.shape[0]
     r = cells[:, 1:] + off_r - kernel.shape[1] // 2
-    if kind == "ca":                                   # scipy "reflect" repeats the edge cell
+    if kind == "ca":  # scipy "reflect" repeats the edge cell
         r = np.where(r < 0, -r - 1, r)
         r = np.where(r >= power.shape[1], 2 * power.shape[1] - 1 - r, r)
         noise = power[d, r].mean(axis=1)
-    elif kind == "os":                                 # numpy "reflect" does not
+    elif kind == "os":  # numpy "reflect" does not
         r = np.abs(r)
         r = np.where(r >= power.shape[1], 2 * power.shape[1] - 2 - r, r)
         rank = max(1, round(rank_frac * kernel.sum()))

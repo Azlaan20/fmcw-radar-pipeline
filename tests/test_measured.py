@@ -1,4 +1,5 @@
 """Adapter, calibration, thresholds and scoring. Uses three measured frames that ship with the repository."""
+
 import json
 import zipfile
 from pathlib import Path
@@ -80,7 +81,7 @@ def test_corrupt_and_empty_recordings(tmp_path):
 
 
 def test_radar_config_matches_published_chirp():
-    assert UW.bandwidth == pytest.approx(0.672e9)          # the dataset states 0.67 GHz
+    assert UW.bandwidth == pytest.approx(0.672e9)  # the dataset states 0.67 GHz
     assert UW.range_resolution == pytest.approx(0.223, abs=1e-3)
     assert UW.max_velocity == pytest.approx(8.11, abs=0.01)
 
@@ -89,8 +90,12 @@ def test_measured_pedestrian_is_found_near_its_label():
     """End to end on measured ADC samples. The first frame gives too few points for a cluster, a real missed detection."""
     conf = json.loads((ROOT / "configs" / "uw_benchmark.json").read_text())
     rec = UWRecording(FIXTURE)
-    pipe = RadarPipeline(UW, PipelineConfig(cfar_kind="os", dbscan_eps=1.5, moving_threshold=0.13), 1 / 30,
-                         channel_phases=np.radians(conf["channel_phases_deg"]))
+    pipe = RadarPipeline(
+        UW,
+        PipelineConfig(cfar_kind="os", dbscan_eps=1.5, moving_threshold=0.13),
+        1 / 30,
+        channel_phases=np.radians(conf["channel_phases_deg"]),
+    )
     found = []
     for f in rec.replay():
         res, label = pipe.process(f.raw), f.labels[0, 2:4]
@@ -106,12 +111,14 @@ def test_calibration_recovers_known_phases_and_angles():
     phases = np.radians([5.0, -12.0, 8.0, -20.0, 15.0, -6.0, 10.0, 0.0])
     v = np.arange(8) - 3.5
     phases = phases - phases.mean()
-    phases = phases - v * (v @ phases) / (v @ v)           # the slope is not observable without a reference
+    phases = phases - v * (v @ phases) / (v @ v)  # the slope is not observable without a reference
     snaps, vels = [], []
     for _ in range(80):
         az, vel = rng.uniform(-0.6, 0.6), rng.uniform(-8, 8)
         tx = np.repeat([0, 1], 4)
-        s = np.exp(1j * (np.pi * np.arange(8) * np.sin(az) + 4 * np.pi * vel * tx * cfg.chirp_period / cfg.wavelength + phases))
+        s = np.exp(
+            1j * (np.pi * np.arange(8) * np.sin(az) + 4 * np.pi * vel * tx * cfg.chirp_period / cfg.wavelength + phases)
+        )
         snaps.append(s * rng.uniform(1, 9) + 0.02 * (rng.normal(size=8) + 1j * rng.normal(size=8)))
         vels.append(vel)
     est = estimate_channel_phases(cfg, np.array(snaps), np.array(vels))
@@ -176,7 +183,7 @@ def _drive(trk, n, start=0, dt=0.05, vr_shift=0.0):
 def test_track_survives_a_gap_when_the_time_step_is_given():
     trk = MultiTargetTracker(PipelineConfig(), 0.05)
     tid = _drive(trk, 20)[0].tid
-    y = 5.0 + 4.0 * 39 * 0.05                                 # one second later
+    y = 5.0 + 4.0 * 39 * 0.05  # one second later
     out = trk.step([Cluster(1.0, y, 4.0, 4)], dt=1.0)
     assert [t.tid for t in out] == [tid]
 
@@ -185,8 +192,8 @@ def test_aliased_doppler_needs_the_ambiguity_setting():
     errs = {}
     for span in (None, 6.0):
         trk = MultiTargetTracker(PipelineConfig(velocity_ambiguity=span, vr_noise=0.3), 0.05)
-        _drive(trk, 30)                                      # a track that knows its velocity ...
-        errs[span] = abs(_drive(trk, 30, start=30, vr_shift=-6.0)[0].x[3] - 4.0)      # ... meets folded Doppler values
+        _drive(trk, 30)  # a track that knows its velocity ...
+        errs[span] = abs(_drive(trk, 30, start=30, vr_shift=-6.0)[0].x[3] - 4.0)  # ... meets folded Doppler values
     assert errs[6.0] < 0.2 < errs[None]
 
 
@@ -202,7 +209,9 @@ def test_matching_is_one_to_one_and_gated():
 def test_rates_from_counts():
     c = detection_counts([np.array([[0, 0], [5, 5]])], [np.array([[0.1, 0], [9, 9]])], 1.0)
     assert c == {"tp": 1, "fn": 1, "unmatched": 1, "frames": 1}
-    assert rates(c) == pytest.approx({"recall": 0.5, "precision_lower_bound": 0.5, "f1": 0.5, "unmatched_per_frame": 1.0})
+    assert rates(c) == pytest.approx(
+        {"recall": 0.5, "precision_lower_bound": 0.5, "f1": 0.5, "unmatched_per_frame": 1.0}
+    )
 
 
 def test_track_metrics_count_switch_fragment_and_ignored_object():
@@ -230,7 +239,7 @@ def test_frozen_configuration_keeps_splits_apart():
     conf = json.loads((ROOT / "configs" / "uw_benchmark.json").read_text())
     dev, held = (set(conf["splits"][k]) for k in ("development", "heldout"))
     assert not dev & held
-    assert {n[:10] for n in dev}.isdisjoint({n[:10] for n in held})      # no recording day in common
+    assert {n[:10] for n in dev}.isdisjoint({n[:10] for n in held})  # no recording day in common
     manifest = json.loads((ROOT / "configs" / "uw_manifest.json").read_text())["recordings"]
     assert all(len(manifest[n]["sha256"]) == 64 for n in dev | held)
 

@@ -5,6 +5,7 @@ cluster position with the measured radial (Doppler) velocity, global nearest
 neighbour association with Mahalanobis gating on position (Hungarian
 algorithm), M-of-N confirmation and miss-based deletion.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -44,10 +45,10 @@ _ids = count()
 
 @dataclass
 class Track:
-    x: np.ndarray                      # [x, y, vx, vy]
+    x: np.ndarray  # [x, y, vx, vy]
     P: np.ndarray
     tid: int = field(default_factory=lambda: next(_ids))
-    hits: list = field(default_factory=list)     # recent hit/miss history (bool)
+    hits: list = field(default_factory=list)  # recent hit/miss history (bool)
     misses: int = 0
     confirmed: bool = False
     age: int = 0
@@ -69,8 +70,7 @@ class MultiTargetTracker:
         q = self.cfg.process_noise
         self.F = np.array([[1, 0, dt, 0], [0, 1, 0, dt], [0, 0, 1, 0], [0, 0, 0, 1]], float)
         g = np.array([[dt**3 / 3, dt**2 / 2], [dt**2 / 2, dt]])
-        self.Q = q * np.block([[g[0, 0] * np.eye(2), g[0, 1] * np.eye(2)],
-                               [g[1, 0] * np.eye(2), g[1, 1] * np.eye(2)]])
+        self.Q = q * np.block([[g[0, 0] * np.eye(2), g[0, 1] * np.eye(2)], [g[1, 0] * np.eye(2), g[1, 1] * np.eye(2)]])
 
     def _predict(self):
         for t in self.tracks:
@@ -89,21 +89,23 @@ class MultiTargetTracker:
         px, py, vx, vy = t.x
         r = max(np.hypot(px, py), 1e-3)
         vr = (px * vx + py * vy) / r
-        Hj = np.array([
-            [1.0, 0.0, 0.0, 0.0],
-            [0.0, 1.0, 0.0, 0.0],
-            [(vx * r - px * vr) / r**2, (vy * r - py * vr) / r**2, px / r, py / r],
-        ])
+        Hj = np.array(
+            [
+                [1.0, 0.0, 0.0, 0.0],
+                [0.0, 1.0, 0.0, 0.0],
+                [(vx * r - px * vr) / r**2, (vy * r - py * vr) / r**2, px / r, py / r],
+            ]
+        )
         R = np.diag([*np.square(self.cfg.meas_noise), self.cfg.vr_noise**2])
         y = np.array([c.x - px, c.y - py, c.vr - vr])
         span = self.cfg.velocity_ambiguity
         if span:
-            y[2] = (y[2] + span / 2) % span - span / 2      # Doppler is only known modulo the unambiguous span
+            y[2] = (y[2] + span / 2) % span - span / 2  # Doppler is only known modulo the unambiguous span
         S = Hj @ t.P @ Hj.T + R
         K = t.P @ Hj.T @ np.linalg.inv(S)
         t.x = t.x + K @ y
         I_KH = np.eye(4) - K @ Hj
-        t.P = I_KH @ t.P @ I_KH.T + K @ R @ K.T          # Joseph form
+        t.P = I_KH @ t.P @ I_KH.T + K @ R @ K.T  # Joseph form
 
     def _new_track(self, c: Cluster) -> Track:
         # initialise the velocity along the line of sight from the radial speed
@@ -151,14 +153,12 @@ class MultiTargetTracker:
 
         for i, t in enumerate(self.tracks):
             hit = i in assigned_t
-            t.hits = (t.hits + [hit])[-self.cfg.confirm_n:]
+            t.hits = (t.hits + [hit])[-self.cfg.confirm_n :]
             t.misses = 0 if hit else t.misses + 1
             if not t.confirmed and sum(t.hits) >= self.cfg.confirm_m:
                 t.confirmed = True
 
-        self.tracks = [t for t in self.tracks
-                       if t.misses <= self.cfg.max_misses
-                       and (t.confirmed or t.misses <= 1)]
+        self.tracks = [t for t in self.tracks if t.misses <= self.cfg.max_misses and (t.confirmed or t.misses <= 1)]
         for j in range(n_z):
             if j not in assigned_z:
                 nt = self._new_track(clusters[j])

@@ -1,4 +1,5 @@
 """End-to-end processing: raw cube -> detections -> point cloud -> clusters -> tracks."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,8 +16,8 @@ from .tracking import Cluster, MultiTargetTracker, Track, cluster_points
 @dataclass
 class FrameResult:
     cube: RadarCube
-    detections: np.ndarray          # (N, 2) indices [doppler_bin, range_bin]
-    points: np.ndarray              # (N, 4) [x, y, v_radial, snr_db]
+    detections: np.ndarray  # (N, 2) indices [doppler_bin, range_bin]
+    points: np.ndarray  # (N, 4) [x, y, v_radial, snr_db]
     clusters: list[Cluster]
     tracks: list[Track]
 
@@ -29,7 +30,7 @@ def detect(cfg: RadarConfig, pcfg: PipelineConfig, cube: RadarCube) -> np.ndarra
         mask = ca_cfar(power, pcfg.cfar_guard, pcfg.cfar_train, pcfg.pfa, pcfg.cfar_looks)
     mask = local_peaks(power, mask)
     mask[:, cfg.range_axis < pcfg.min_range_m] = False
-    mask[:, int(0.95 * cfg.n_samples):] = False       # anti-alias filter roll-off region
+    mask[:, int(0.95 * cfg.n_samples) :] = False  # anti-alias filter roll-off region
     return np.argwhere(mask)
 
 
@@ -44,8 +45,14 @@ def to_points(cfg: RadarConfig, cube: RadarCube, det: np.ndarray, compensate_tdm
 
 
 class RadarPipeline:
-    def __init__(self, cfg: RadarConfig, pcfg: PipelineConfig, frame_period: float,
-                 remove_static: bool = True, channel_phases: np.ndarray | None = None):
+    def __init__(
+        self,
+        cfg: RadarConfig,
+        pcfg: PipelineConfig,
+        frame_period: float,
+        remove_static: bool = True,
+        channel_phases: np.ndarray | None = None,
+    ):
         self.cfg, self.pcfg = cfg, pcfg
         self.remove_static = remove_static
         self.channel_phases = channel_phases
