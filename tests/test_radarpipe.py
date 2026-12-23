@@ -145,3 +145,33 @@ def test_background_learns_walls_and_refuses_bad_settings():
     assert moved[0] > 1.0 and moved[-1] < 0.01  # a new wall is learned
     with pytest.raises(ValueError, match="positive"):
         Background(0.0)
+
+
+def _walk_then_vanish(cfg, stop_after=60, gone=80, again=0, end_speed=0.0):
+    """Someone walks away from the radar and slows down over 30 frames to end_speed. Then no detection for a while."""
+    trk, y, shown = MultiTargetTracker(cfg, 0.05), 5.0, []
+    for k in range(stop_after + gone + again):
+        slowing = np.clip((k - stop_after + 30) / 30, 0, 1)
+        v = 1.2 + (end_speed - 1.2) * slowing
+        y += v * 0.05
+        seen = k < stop_after or k >= stop_after + gone
+        shown.append([(t.tid, *t.x[:2]) for t in trk.step([Cluster(0.0, y, v, 4)] if seen else [])])
+        if stop_after <= k < stop_after + gone:
+            y -= v * 0.05
+    return y, shown
+
+
+def test_a_held_track_stays_and_continues_with_the_same_number():
+    y, off = _walk_then_vanish(PipelineConfig(), again=10)
+    assert not off[120]
+    y, on = _walk_then_vanish(PipelineConfig(hold_time=5.0), again=10)
+    first = on[50][0][0]
+    assert all(len(s) == 1 and s[0][0] == first for s in on[50:])
+    assert abs(on[130][0][2] - y) < 0.3
+
+
+def test_a_held_track_ends_after_its_time_and_fast_objects_are_not_held():
+    _, on = _walk_then_vanish(PipelineConfig(hold_time=2.0), gone=80)
+    assert on[60 + 30] and not on[-1]
+    _, fast = _walk_then_vanish(PipelineConfig(hold_time=30.0), end_speed=1.2)
+    assert not fast[-1]

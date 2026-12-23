@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (December 2026)
+
+### Added
+- Option `hold_time`: a slow track that is no longer detected keeps its position. Own protocol with three limits, `scripts/uw_hold.py`
+- Recall on recordings split into moving, stopped and always still objects
+
+### Known
+- The option missed two of its three limits on the twelve held-out recordings (11 % more tracks without a label, MOTA 0.587 instead of 0.618). It is off by default. Standing people stay unsolved on recordings
+
 ## 0.4.0 (December 2026)
 
 ### Added

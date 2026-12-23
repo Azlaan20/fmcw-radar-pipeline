@@ -259,3 +259,22 @@ In simulation the slow background kept 100 % of the people who stop. Here it kee
 
 The same chain needed 151 ms before, on the same kind of data. It is still no real-time claim, see section 8.
 
+## 11. Holding the track of someone who stops
+
+Protocol with limits, written before the held-out run: [`PROTOCOL_HOLD.md`](PROTOCOL_HOLD.md). The recordings had been used in the third protocol, so this is **no fresh test**. An object that is no longer detected keeps its last position for 10 s if it was slower than 0.3 m/s.
+
+| Twelve held-out recordings | Without | With | Limit | |
+|---|---|---|---|---|
+| Z1 stopped objects with a track (1,333 labels) | 42.5 % | 43.3 % | higher | met, but by too little to matter |
+| Z2 tracks without a label, per frame | 0.256 | 0.284 | at most + 5 % | **missed**, + 11 % |
+| Z3 MOTA of the moving objects | 0.618 | 0.587 | at most - 0.005 | **missed** |
+| Objects that never move (7,164 labels) with a track | 0.5 % | 0.5 % | none | cannot be helped this way |
+
+**The option does not help and stays off.** On the development recordings it looked harmless: 42.3 % instead of 38.9 %, and no additional wrong track. That did not carry over. Looking at the recordings afterwards shows why:
+
+- **The harm comes from one track.** In `05_09_bm1s007` an object leaves at the edge of the camera's view. Its last position is kept for 10 s, 8 to 11 m from the nearest label. The other eleven recordings are unchanged or slightly better.
+- **There was little to gain.** The same recording holds 777 of the 1,333 "stopped" labels, and only 8 % of them have a track. Most of these objects stood there all the time. One jump of the camera position made them count as moving once. In the other recordings about 90 % of the stopped objects already have a track without the option, because the pauses are short.
+
+A rule for objects at the edge might remove the harm. It was not added, because it would be fitted to recordings that are already known.
+
+So three ways have now been tried on recordings: a slow background (28 % found, seven times more wrong tracks), the same without very slow points (no gain) and this one. Someone who stands still from the start remains the main weakness of the chain. The run without the option repeats the third protocol from the raw files with the same MOTA of 0.618.

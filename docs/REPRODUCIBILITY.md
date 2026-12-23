@@ -41,7 +41,7 @@ Rerunning reproduces the stored result. It is not a new held-out test: these rec
 No download, about an hour with 5 processes. Do the timing on an otherwise idle computer.
 
 ```bash
-python scripts/freeze.py                                                   # frozen files unchanged
+python scripts/freeze.py                                                   # present files; for this protocol use its tag
 python scripts/run_synthetic_v2.py --split heldout --out out/v2.json
 python scripts/check_results.py out/v2.json results/synthetic_v2_heldout.json --rel 0.02 --abs 0.002
 python scripts/run_synthetic_v2.py --timing --out out/timing.json
@@ -54,6 +54,15 @@ python scripts/uw_extract.py --config configs/uw_benchmark_v3.json --split heldo
 python scripts/run_uw_benchmark.py --config configs/uw_benchmark_v3.json --split heldout --out out/uw_v3.json
 python scripts/check_results.py out/uw_v3.json results/uw_v3_heldout.json
 python scripts/build_replay.py                                             # results/replay.json, for the demo
+```
+
+## Holding stopped objects
+
+After the peaks of both splits are there:
+
+```bash
+python scripts/uw_hold.py --split development --out out/uw_hold_development.json
+python scripts/uw_hold.py --split heldout --hold 10 0.3 --out out/uw_hold_heldout.json
 ```
 
 ## Troubleshooting

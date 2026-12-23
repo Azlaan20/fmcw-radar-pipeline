@@ -2,6 +2,9 @@
 
 python scripts/freeze.py --write     before the held-out run
 python scripts/freeze.py             afterwards: fails if one of the files is no longer the same
+
+This list belongs to docs/PROTOCOL_HOLD.md and the commit a3de92a, which was made before the held-out run. The list itself
+was written afterwards. That of the third protocol, freeze_v3.json, belongs to the tag v0.4.0.
 """
 
 from __future__ import annotations
@@ -13,19 +16,21 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "configs" / "freeze_v3.json"
+TARGET = ROOT / "configs" / "freeze_hold.json"
 FILES = (
     "docs/PROTOCOL_V3.md",
+    "docs/PROTOCOL_HOLD.md",
     "configs/uw_benchmark_v3.json",
     "configs/uw_manifest.json",
     "requirements-lock.txt",
     "scripts/run_uw_benchmark.py",
     "scripts/uw_extract.py",
+    "scripts/uw_hold.py",
     "src/radarpipe/**/*.py",
 )
 
 # The release number was raised after the run. It is the only accepted difference.
-RELEASE = (b'__version__ = "0.4.0"', b'__version__ = "0.1.0"')
+RELEASE = (b'__version__ = "0.5.0"', b'__version__ = "0.4.0"')
 
 
 def fingerprint() -> dict[str, str]:

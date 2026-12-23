@@ -123,4 +123,8 @@ class PipelineConfig:
     # [s] averaging time of the static background. None: subtract the mean of each frame, which also removes objects
     # slower than about one Doppler bin. Needs a sensor whose phase is stable from frame to frame.
     background_time: float | None = None
+    # [s] a confirmed track that was slower than hold_speed [m/s] and is no longer detected stays where it is for this
+    # time: a person who stops has no Doppler shift and disappears with the background. None: off
+    hold_time: float | None = None
+    hold_speed: float = 0.5
     single_precision: bool = False  # 32-bit FFTs, about a third faster
