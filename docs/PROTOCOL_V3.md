@@ -8,7 +8,7 @@ Looked up on the recordings that had been seen, frame by frame:
 
 - **Tracks that go on without an object.** The tracker reported a track for up to 6 frames after its last measurement. In the worst recording 213 of 584 unmatched reports came from this.
 - **Two tracks on one car.** A car gives several clusters. 138 of the 584 were a second track next to a correct one.
-- **Neighbours in one cluster.** In `mlms003`, 376 of 507 missed object-frames had a cluster within 2 m that belonged to a neighbour.
+- **Objects without a track although the radar saw something.** In `mlms003`, 376 of 507 missed object-frames had a cluster within 2 m. Either two neighbours shared one cluster, or the track was not confirmed yet. Which of the two was not counted.
 - **Road users without a label** cannot be told from false tracks. They stay in the count as errors.
 
 ## What changed

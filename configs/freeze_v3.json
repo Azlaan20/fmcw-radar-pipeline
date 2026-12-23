@@ -1,7 +1,7 @@
 {
  "configs/uw_benchmark_v3.json": "4bab97be00b6c66e3b1e44ab3a56635b0648b6aa66ba1f25624655bed7d1572c",
  "configs/uw_manifest.json": "acf3e4e92acc9a68b01e3f6f8d630ab5e21f2264e5aa64692a5ab1ce66717595",
- "docs/PROTOCOL_V3.md": "06dbd7e5075733d80044569d06b43463b25eff63884311d1f22041d06fa8f367",
+ "docs/PROTOCOL_V3.md": "43fe6c141c7e4c39e12fa73981a7764f9cd108e97ad0f471ee2da8ca72d90781",
  "requirements-lock.txt": "92a6f230ea54c27d05f46a458708cada8736079c7a01baefa0191f6f39e9cfa0",
  "scripts/run_uw_benchmark.py": "2f8bdd79ab2855c0a2d6cac6120ebc3beb219c1d7df4095f596321c5005785ed",
  "scripts/uw_extract.py": "b1dfea2d8d3a325a2b06edfa87f4e21d3fd15e8a1f845f187d6f0ca1b4cf56d0",
