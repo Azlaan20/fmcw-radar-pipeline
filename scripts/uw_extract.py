@@ -82,12 +82,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", type=Path, default=ROOT / "data" / "uw")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "uw_peaks")
+    ap.add_argument("--config", type=Path, default=ROOT / "configs" / "uw_benchmark.json")
     ap.add_argument("--split", choices=["development", "heldout"], required=True)
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--keep-static", action="store_true", help="skip the moving-target indication (MTI) step")
     args = ap.parse_args()
-    conf = json.loads((ROOT / "configs" / "uw_benchmark.json").read_text())
+    conf = json.loads(args.config.read_text())
     args.out.mkdir(parents=True, exist_ok=True)
     tag = "_static" if args.keep_static else ""
     jobs = [

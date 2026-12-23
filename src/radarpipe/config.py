@@ -111,6 +111,12 @@ class PipelineConfig:
     meas_noise: tuple = field(default=(0.6, 0.6))  # std [m] of a cluster centroid in x and y
     vr_noise: float = 1.0  # std [m/s] of the cluster radial velocity (spread over an extended object)
     use_doppler: bool = True  # fuse radial velocity in the tracker (EKF)
+    # Options since version 0.4. The defaults keep the behaviour of version 0.3.
+    doppler_gate: bool = False  # associate with position and radial velocity instead of position only
+    report_misses: int | None = None  # report a track only while it has at most this many misses in a row
+    merge_distance: float = 0.0  # [m] two confirmed tracks closer than this ...
+    merge_speed: float = 1.5  # [m/s] ... and with a similar velocity ...
+    merge_frames: int = 8  # ... for this many frames are one object. The younger one is dropped
     cfar_looks: int = 1  # channels averaged into the CFAR map; 1 = original threshold (METHODOLOGY.md)
     moving_threshold: float | None = None  # [m/s] drop slower points; None = half a Doppler bin, only with MTI
     velocity_ambiguity: float | None = None  # [m/s] full unambiguous span; wraps the Doppler innovation

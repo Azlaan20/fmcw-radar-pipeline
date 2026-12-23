@@ -87,13 +87,20 @@ def track_metrics(
     covered: dict[int, bool] = {}
     switches = fragments = unmatched = 0
     errors: list[float] = []
+    together: dict[tuple[int, int], int] = defaultdict(int)  # (object, track) -> frames within the gate
+    track_frames = 0
     for r, t, skip in zip(refs, tracks, ignore, strict=True):
         pairs = {u: tid for u, tid in active.items() if u in r and tid in t and np.linalg.norm(r[u] - t[tid]) <= gate}
         ru = [u for u in r if u not in pairs]
         tu = [i for i in t if i not in pairs.values()]
         for i, j in match(np.array([r[u] for u in ru]), np.array([t[k] for k in tu]), gate):
             pairs[ru[i]] = tu[j]
+        on_ignored = {tid for u, tid in pairs.items() if u in skip}
+        track_frames += len(t) - len(on_ignored)
         for u in r:
+            for tid in t:
+                if u not in skip and tid not in on_ignored and np.linalg.norm(r[u] - t[tid]) <= gate:
+                    together[u, tid] += 1
             if u in skip:
                 continue
             seen[u] += 1
@@ -118,8 +125,22 @@ def track_metrics(
         "fragments": int(fragments),
         "unmatched": int(unmatched),
         "frames": len(refs),
+        "track_frames": track_frames,
+        "identity_hits": identity_hits(together),
         "mostly_tracked": int(sum(hit[u] >= 0.8 * seen[u] for u in seen)),
     }
+
+
+def identity_hits(together: dict[tuple[int, int], int]) -> int:
+    """Frames explained by the best one-to-one assignment of tracks to objects over the whole recording (IDTP)."""
+    if not together:
+        return 0
+    us, ts = (sorted({k[i] for k in together}) for i in (0, 1))
+    m = np.zeros((len(us), len(ts)))
+    for (u, tid), n in together.items():
+        m[us.index(u), ts.index(tid)] = n
+    i, j = linear_sum_assignment(-m)
+    return int(m[i, j].sum())
 
 
 def summarise_tracks(parts: list[dict[str, float]]) -> dict[str, float | str]:
@@ -131,6 +152,7 @@ def summarise_tracks(parts: list[dict[str, float]]) -> dict[str, float | str]:
         "unmatched_per_frame": s["unmatched"] / max(s["frames"], 1),
         "position_rmse_m": float(np.sqrt(s["sum_sq_error"] / max(s["hits"], 1))),
         "mota": 1 - (n - s["hits"] + s["unmatched"] + s["id_switches"]) / n,
+        "idf1": 2 * s["identity_hits"] / max(s["object_frames"] + s["track_frames"], 1),
         "id_switches": s["id_switches"],
         "fragments": s["fragments"],
         "mostly_tracked": f"{s['mostly_tracked']}/{s['objects']}",

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 (December 2026)
+
+### Added
+- Third protocol on twelve recordings that were never used before, frozen before the run. All six limits met, MOTA 0.618. The missed score of the first protocol (0.598) stays as it is
+- Tracker options, all off by default: hide a track after some misses, drop a second track on the same object, use radial speed in the association
+- IDF1, an interval over recordings for MOTA, and the scores of version 0.2 on the same recordings
+- `scripts/build_replay.py`: what the chain produced on a typical held-out recording, for the demo
+- Computing time on 800 recorded frames: median 14 ms, 99th percentile 24 ms
+
+### Known
+- With the new settings objects keep their number less often than with version 0.2
+- On recorded frames the fast OS-CFAR decides like the full map, but the slow background does not help: 28 % instead of 16 % of the standing people, and seven times more tracks without a label
+
 ## 0.3.0 (December 2026)
 
 ### Added

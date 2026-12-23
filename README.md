@@ -15,19 +15,23 @@ public recordings with camera labels, with a split and thresholds that were fixe
 
 ## Results on measured data
 
-5 held-out recordings, 4485 frames, scored once ([protocol](docs/PROTOCOL_UW.md), [full evaluation](docs/EVALUATION.md)).
-The reference is a camera method, not a survey. Unmatched objects can also be road users without a label.
+**Third test, twelve new recordings** (10,758 frames, four days), chosen by name, settings [frozen before the run](docs/PROTOCOL_V3.md), scored once. The reference is a camera method, not a survey. Road users without a label count as errors.
 
-| What | Result | Threshold set before |
-|---|---|---|
-| Recall of moving objects within 2 m | 0.81 (0.65 with CA-CFAR and original settings) | ≥ 0.80, met |
-| Clusters without a labelled partner | 0.33 per frame | ≤ 0.5, met |
-| Difference to the labels, RMS | 0.38 m in range, 2.6° in azimuth | ≤ 1 m, ≤ 5°, met |
-| Tracker MOTA | **0.598** | **≥ 0.60, missed** |
-| Doppler fusion in the tracker | MOTA 0.598 with, 0.597 without: no practical gain here | - |
-| Computing time per frame, OS-CFAR, version 0.2 | 151 ms, the sensor needs 33 ms: offline only. Faster since version 0.3, see below | - |
+| What | Version 0.4 | Version 0.2 on the same recordings | Limit set before |
+|---|---|---|---|
+| Moving objects found within 2 m | 0.92 | 0.92 | ≥ 0.80, met |
+| Clusters without a labelled partner | 0.44 per frame | 0.41 | ≤ 0.5, met |
+| Difference to the labels, RMS | 0.34 m, 2.9° | 0.35 m, 3.0° | ≤ 1 m, ≤ 5°, met |
+| **Tracker MOTA** | **0.618** (interval 0.20 to 0.81) | 0.575 | ≥ 0.60, met |
+| IDF1: does an object keep its number? | 0.579 | **0.628** | none |
+| Identity switches, interruptions | 53, 103 | **29, 24** | none |
+| Doppler in the tracker | MOTA 0.618 with, 0.592 without | | none |
 
-Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because the chain removes static echoes. The next section deals with that.
+**The new tracker is a trade, not a clear win.** It reports fewer tracks without an object, so MOTA rises. But it loses and renumbers objects more often. The interval is wide: two recordings with few moving objects have a MOTA below zero.
+
+**The first test stays missed.** On the five held-out recordings of the first protocol, version 0.2 had a MOTA of **0.598, the limit was 0.60**. That is not repaired by a new test. [All numbers](docs/EVALUATION.md).
+
+Parked and waiting objects are mostly lost (7 % found below 0.25 m/s, 19 % in the first test), because the chain removes static echoes. The next section deals with that.
 
 <p align="center"><img src="docs/figures/measured/frame.png" width="820"></p>
 
@@ -35,7 +39,7 @@ Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because 
 
 ## Standing objects and computing time (version 0.3, simulation only)
 
-Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes, scored once. **The recordings could not be repeated**, because their host blocks the download at the moment. So this shows that the method works if the radar behaves as assumed, not that it works on a real one. The missed tracking score above stays.
+Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes, scored once. This shows that the method works if the radar behaves as assumed, not that it works on a real one.
 
 | Share of frames with a track within 1 m | Before | With the slow background | Threshold |
 |---|---|---|---|
@@ -45,11 +49,11 @@ Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes,
 | The same, radar phase drifts | 0.06 | 0.99, **but 9 false tracks per frame** | ≥ 0.80, met |
 | Walking, 0.5 to 1.5 m/s | 0.63 | **1.00** | not worse, met |
 | Stands still from the start | 0 | 0, part of the background | none |
-| Computing time of the whole chain per frame, one thread, 600 frames | 151 ms (recorded data, version 0.2) | **13 ms**, 99th percentile 19 ms, longest 23 ms (simulated frames) | 99th percentile ≤ 33.3 ms, met |
+| Computing time of the whole chain per frame, one thread, median | 151 ms (recorded data, version 0.2) | **14 ms**, 99th percentile 24 ms, longest 28 ms (800 recorded frames). Simulated frames: 13, 19 and 23 ms | 99th percentile ≤ 33.3 ms, met |
 
 **The time is not a real-time claim.** Reading a sensor, the transfer and an operating system with guaranteed response times are not part of it.
 
-The slow background needs a radar whose phase is stable from frame to frame. If it drifts, walls appear as objects, and the option must stay off. It is off by default. After a walking person, a trace remains for a while: 0.12 false tracks per frame instead of 0.
+**On recorded data the slow background does not deliver this:** 28 % of the labelled people below 0.25 m/s have a track instead of 16 %, and tracks without a label rise from 0.14 to 1.06 per frame ([section 10](docs/EVALUATION.md#10-recorded-frames-for-what-was-only-simulated-before)). The slow background needs a radar whose phase is stable from frame to frame. If it drifts, walls appear as objects, and the option must stay off. It is off by default. After a walking person, a trace remains for a while: 0.12 false tracks per frame instead of 0.
 
 ## Results in simulation
 
@@ -122,7 +126,7 @@ cfg = RadarConfig()
 pipe = RadarPipeline(cfg, PipelineConfig(cfar_kind="os"), frame_period=0.05)
 car = Target(x=-5.0, y=20.0, vx=4.0, vy=0.0, rcs=10.0, length=4.5, width=1.8)
 result = pipe.process(synthesize_frame(cfg, [car], np.random.default_rng(0)))
-print(result.points[:, :3])   # x, y, radial velocity of each detection
+print(result.points[:, :3])  # x, y, radial velocity of each detection
 ```
 
 ## Repository layout

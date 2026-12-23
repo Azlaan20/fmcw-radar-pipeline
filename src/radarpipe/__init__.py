@@ -13,4 +13,4 @@ __all__ = [
     "synthesize_frame",
     "urban_scenario",
 ]
-__version__ = "0.1.0"
+__version__ = "0.4.0"

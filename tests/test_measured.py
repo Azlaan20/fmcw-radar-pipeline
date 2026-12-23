@@ -240,6 +240,9 @@ def test_frozen_configuration_keeps_splits_apart():
     dev, held = (set(conf["splits"][k]) for k in ("development", "heldout"))
     assert not dev & held
     assert {n[:10] for n in dev}.isdisjoint({n[:10] for n in held})  # no recording day in common
+    third = json.loads((ROOT / "configs" / "uw_benchmark_v3.json").read_text())["splits"]
+    assert set(third["development"]) == dev | held and not set(third["heldout"]) & (dev | held)
+    held |= set(third["heldout"])
     manifest = json.loads((ROOT / "configs" / "uw_manifest.json").read_text())["recordings"]
     assert all(len(manifest[n]["sha256"]) == 64 for n in dev | held)
 
@@ -248,3 +251,53 @@ def test_doppler_axis_of_measured_frame_is_consistent_with_labels():
     rec = UWRecording(FIXTURE)
     cube = range_doppler(UW, rec.raw(150))
     assert cube.data.shape == (8, 255, 128) and np.isfinite(cube.power_db).all()
+
+
+# -- third protocol: options of the tracker and the identity score ----------------------------------------------------
+
+
+def run_tracker(frames: list[list[Cluster]], **options) -> list[list]:
+    tracker = MultiTargetTracker(PipelineConfig(**options), 0.05)
+    return [[(t.tid, t.x.copy()) for t in tracker.step(f)] for f in frames]
+
+
+def walker(k: int, x0: float = 0.0, vr: float = 1.0) -> Cluster:
+    return Cluster(x0, 8.0 + 0.05 * k * vr, vr, 4)
+
+
+def test_a_track_is_kept_but_not_reported_after_two_misses():
+    frames = [[walker(k)] for k in range(20)] + [[] for _ in range(5)] + [[walker(k)] for k in range(25, 32)]
+    before = run_tracker(frames, max_misses=10)
+    after = run_tracker(frames, max_misses=10, report_misses=2)
+    assert [len(x) for x in before[20:25]] == [1] * 5
+    assert [len(x) for x in after[20:25]] == [1, 1, 0, 0, 0]
+    assert after[-1][0][0] == after[19][0][0]  # the same track goes on afterwards
+
+
+def test_two_tracks_side_by_side_become_one_only_at_the_same_speed():
+    options = {"merge_distance": 3.0, "merge_speed": 1.5, "merge_frames": 8}
+    together = [[walker(k), Cluster(1.8, 8.0 + 0.05 * k, 1.0, 4)] for k in range(40)]
+    passing = [[walker(k), Cluster(1.8, 12.0 - 0.1 * k, -2.0, 4)] for k in range(40)]
+    assert len(run_tracker(together)[-1]) == 2
+    assert len(run_tracker(together, **options)[-1]) == 1
+    assert len(run_tracker(passing, **options)[-1]) == 2
+
+
+def test_doppler_gate_refuses_a_point_with_the_wrong_radial_speed():
+    frames = [[walker(k)] for k in range(20)] + [[Cluster(0.0, 9.0, -3.0, 4)]]
+    plain, gated = (MultiTargetTracker(PipelineConfig(doppler_gate=g), 0.05) for g in (False, True))
+    for f in frames:
+        plain.step(f)
+        gated.step(f)
+    assert plain.tracks[0].misses == 0
+    assert gated.tracks[0].misses == 1
+
+
+def test_identity_score_punishes_a_change_of_the_track_number():
+    still = np.array([0.0, 5.0])
+    refs = [{1: still}] * 10
+    one = track_metrics(refs, [{7: still}] * 10, 2.0)
+    two = track_metrics(refs, [{7: still}] * 6 + [{8: still}] * 4, 2.0)
+    assert (one["identity_hits"], one["track_frames"]) == (10, 10)
+    assert two["identity_hits"] == 6 and two["id_switches"] == 1
+    assert track_metrics(refs, [{}] * 10, 2.0)["identity_hits"] == 0

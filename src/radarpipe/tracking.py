@@ -52,6 +52,7 @@ class Track:
     misses: int = 0
     confirmed: bool = False
     age: int = 0
+    close: dict = field(default_factory=dict)  # older track id -> frames spent side by side
 
 
 class MultiTargetTracker:
@@ -84,8 +85,8 @@ class MultiTargetTracker:
         y = z - self.H @ t.x
         return y, S
 
-    def _update(self, t: Track, c: Cluster):
-        """EKF update with z = [x, y, v_r], v_r = (x*vx + y*vy) / r."""
+    def _doppler_innovation(self, t: Track, c: Cluster):
+        """Innovation, its covariance, Jacobian and noise for z = [x, y, v_r], v_r = (x*vx + y*vy) / r."""
         px, py, vx, vy = t.x
         r = max(np.hypot(px, py), 1e-3)
         vr = (px * vx + py * vy) / r
@@ -101,7 +102,11 @@ class MultiTargetTracker:
         span = self.cfg.velocity_ambiguity
         if span:
             y[2] = (y[2] + span / 2) % span - span / 2  # Doppler is only known modulo the unambiguous span
-        S = Hj @ t.P @ Hj.T + R
+        return y, Hj @ t.P @ Hj.T + R, Hj, R
+
+    def _update(self, t: Track, c: Cluster):
+        """EKF update with position and radial velocity."""
+        y, S, Hj, R = self._doppler_innovation(t, c)
         K = t.P @ Hj.T @ np.linalg.inv(S)
         t.x = t.x + K @ y
         I_KH = np.eye(4) - K @ Hj
@@ -114,6 +119,20 @@ class MultiTargetTracker:
         v0 = c.vr * u
         P = np.diag([0.5, 0.5, 9.0, 9.0])
         return Track(np.array([c.x, c.y, v0[0], v0[1]]), P)
+
+    def _merge(self):
+        """Drop the younger of two confirmed tracks that stay side by side: one large object gave two clusters."""
+        drop, ok = set(), [t for t in self.tracks if t.confirmed]
+        for i, old in enumerate(ok):
+            for new in ok[i + 1 :]:  # self.tracks is in order of birth
+                d = old.x - new.x
+                if np.hypot(*d[:2]) < self.cfg.merge_distance and np.hypot(*d[2:]) < self.cfg.merge_speed:
+                    new.close[old.tid] = new.close.get(old.tid, 0) + 1
+                    if new.close[old.tid] >= self.cfg.merge_frames:
+                        drop.add(new.tid)
+                else:
+                    new.close.pop(old.tid, None)
+        self.tracks = [t for t in self.tracks if t.tid not in drop]
 
     # -- main step -----------------------------------------------------------
     def step(self, clusters: list[Cluster], dt: float | None = None) -> list[Track]:
@@ -131,7 +150,10 @@ class MultiTargetTracker:
             cost = np.full((n_t, n_z), 1e6)
             for i, t in enumerate(self.tracks):
                 for j in range(n_z):
-                    y, S = self._innovation(t, Z[j])
+                    if self.cfg.doppler_gate:
+                        y, S = self._doppler_innovation(t, clusters[j])[:2]
+                    else:
+                        y, S = self._innovation(t, Z[j])
                     d2 = float(y @ np.linalg.solve(S, y))
                     if d2 < self.cfg.gate_chi2:
                         cost[i, j] = d2 + np.log(np.linalg.det(S))
@@ -164,4 +186,7 @@ class MultiTargetTracker:
                 nt = self._new_track(clusters[j])
                 nt.hits = [True]
                 self.tracks.append(nt)
-        return [t for t in self.tracks if t.confirmed]
+        if self.cfg.merge_distance:
+            self._merge()
+        limit = self.cfg.report_misses
+        return [t for t in self.tracks if t.confirmed and (limit is None or t.misses <= limit)]
