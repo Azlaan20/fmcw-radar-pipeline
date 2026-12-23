@@ -4,6 +4,7 @@
     python scripts/run_uw_benchmark.py --split heldout --out results/uw_heldout.json
 
 Definitions, thresholds and the split are fixed in configs/uw_benchmark.json and docs/PROTOCOL_UW.md.
+Third protocol: add --config configs/uw_benchmark_v3.json, see docs/PROTOCOL_V3.md.
 """
 
 from __future__ import annotations
@@ -233,6 +234,8 @@ def evaluate(args: tuple) -> tuple[str, dict]:
     out["trackers"]["ca_original + original tracker"] = score_tracker(
         rec, rec.clusters(orig), trackers["doppler_ekf_original"]
     )
+    for label, (d, t) in conf.get("pairs", {}).items():
+        out["trackers"][label] = score_tracker(rec, rec.clusters(det_all[d]), trackers[t])
     best, n = trackers[conf["primary_tracker"]], len(rec.frames)
     out["fault_injection"] = {
         "none": out["trackers"][conf["primary_tracker"]],
@@ -286,6 +289,7 @@ def pool_counts(parts: list[dict]) -> dict:
 
 def track_summary(parts: list[dict]) -> dict:
     s = summarise_tracks(parts)
+    s["mota_95_interval_over_recordings"] = bootstrap_interval(parts, lambda p: summarise_tracks(p)["mota"])
     return s | {"mean_ospa_m": sum(p["ospa_sum"] for p in parts) / sum(p["frames"] for p in parts)}
 
 

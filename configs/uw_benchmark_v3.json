@@ -1,0 +1,190 @@
+{
+  "dataset": "doi:10.21227/xm40-jx59",
+  "splits": {
+    "development": [
+      "2019_04_09_bms1000",
+      "2019_04_09_cms1000",
+      "2019_04_09_css1000",
+      "2019_04_09_pms1000",
+      "2019_04_30_mlms000",
+      "2019_05_09_mlms003",
+      "2019_05_09_pbms004",
+      "2019_05_29_bcms000",
+      "2019_05_29_pbms007",
+      "2019_05_29_mlms006"
+    ],
+    "heldout": [
+      "2019_04_09_pms2000",
+      "2019_04_09_pms3000",
+      "2019_04_30_cm1s000",
+      "2019_04_30_mlms001",
+      "2019_04_30_pbms002",
+      "2019_04_30_pbss000",
+      "2019_04_30_pcms001",
+      "2019_05_09_bm1s007",
+      "2019_05_09_cm1s003",
+      "2019_05_09_pcms002",
+      "2019_05_29_cm1s014",
+      "2019_05_29_pcms005"
+    ]
+  },
+  "channel_phases_deg": [
+    -8.2,
+    11.9,
+    -5.3,
+    14.1,
+    -14.5,
+    5.7,
+    -11.6,
+    7.9
+  ],
+  "region": {
+    "max_abs_azimuth_deg": 50,
+    "min_range_m": 1,
+    "max_range_m": 25
+  },
+  "gate_m": 2.0,
+  "moving_speed_mps": 0.5,
+  "detectors": {
+    "ca_original": {
+      "kind": "ca",
+      "pfa": 1e-05,
+      "looks": 1,
+      "dbscan_eps": 2.6
+    },
+    "os_original": {
+      "kind": "os",
+      "pfa": 1e-05,
+      "looks": 1,
+      "dbscan_eps": 2.6
+    },
+    "os_tuned": {
+      "kind": "os",
+      "pfa": 1e-05,
+      "looks": 1,
+      "dbscan_eps": 1.5
+    },
+    "os_8look": {
+      "kind": "os",
+      "pfa": 1e-09,
+      "looks": 8,
+      "dbscan_eps": 1.0
+    },
+    "os_v3": {
+      "kind": "os",
+      "pfa": 1e-05,
+      "looks": 1,
+      "dbscan_eps": 1.2
+    }
+  },
+  "primary_detector": "os_v3",
+  "trackers": {
+    "doppler_ekf_original": {
+      "max_misses": 6,
+      "meas_noise": [
+        0.6,
+        0.6
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 1.0,
+      "confirm_m": 3,
+      "confirm_n": 5,
+      "use_doppler": true
+    },
+    "doppler_ekf_tuned": {
+      "max_misses": 6,
+      "meas_noise": [
+        0.4,
+        0.4
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 0.5,
+      "confirm_m": 6,
+      "confirm_n": 8,
+      "use_doppler": true
+    },
+    "position_kf_tuned": {
+      "max_misses": 6,
+      "meas_noise": [
+        0.4,
+        0.4
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 0.5,
+      "confirm_m": 6,
+      "confirm_n": 8,
+      "use_doppler": false
+    },
+    "doppler_ekf_tuned_long_coasting": {
+      "max_misses": 30,
+      "meas_noise": [
+        0.4,
+        0.4
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 0.5,
+      "confirm_m": 8,
+      "confirm_n": 10,
+      "use_doppler": true,
+      "report_misses": null,
+      "merge_distance": 3.0,
+      "doppler_gate": true,
+      "gate_chi2": 11.34
+    },
+    "v3": {
+      "max_misses": 10,
+      "meas_noise": [
+        0.4,
+        0.4
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 0.5,
+      "confirm_m": 8,
+      "confirm_n": 10,
+      "use_doppler": true,
+      "report_misses": 2,
+      "merge_distance": 3.0,
+      "doppler_gate": true,
+      "gate_chi2": 11.34
+    },
+    "v3_doppler_in_update_only": {
+      "max_misses": 10,
+      "meas_noise": [
+        0.4,
+        0.4
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 0.5,
+      "confirm_m": 8,
+      "confirm_n": 10,
+      "use_doppler": true,
+      "report_misses": 2,
+      "merge_distance": 3.0,
+      "doppler_gate": false,
+      "gate_chi2": 9.21
+    },
+    "v3_no_doppler": {
+      "max_misses": 10,
+      "meas_noise": [
+        0.4,
+        0.4
+      ],
+      "process_noise": 2.0,
+      "vr_noise": 0.5,
+      "confirm_m": 8,
+      "confirm_n": 10,
+      "use_doppler": false,
+      "report_misses": 2,
+      "merge_distance": 3.0,
+      "doppler_gate": false,
+      "gate_chi2": 9.21
+    }
+  },
+  "primary_tracker": "v3",
+  "pairs": {
+    "version 0.2: os_tuned + doppler_ekf_tuned": [
+      "os_tuned",
+      "doppler_ekf_tuned"
+    ]
+  }
+}

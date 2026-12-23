@@ -13,12 +13,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "configs" / "freeze_v2.json"
+TARGET = ROOT / "configs" / "freeze_v3.json"
 FILES = (
-    "docs/PROTOCOL_V2.md",
-    "configs/synthetic_v2.json",
+    "docs/PROTOCOL_V3.md",
+    "configs/uw_benchmark_v3.json",
+    "configs/uw_manifest.json",
     "requirements-lock.txt",
-    "scripts/run_synthetic_v2.py",
+    "scripts/run_uw_benchmark.py",
+    "scripts/uw_extract.py",
     "src/radarpipe/**/*.py",
 )
 
