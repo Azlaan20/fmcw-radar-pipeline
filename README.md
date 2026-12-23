@@ -15,19 +15,23 @@ public recordings with camera labels, with a split and thresholds that were fixe
 
 ## Results on measured data
 
-5 held-out recordings, 4485 frames, scored once ([protocol](docs/PROTOCOL_UW.md), [full evaluation](docs/EVALUATION.md)).
-The reference is a camera method, not a survey. Unmatched objects can also be road users without a label.
+**Third test, twelve new recordings** (10,758 frames, four days), chosen by name, settings [frozen before the run](docs/PROTOCOL_V3.md), scored once. The reference is a camera method, not a survey. Road users without a label count as errors.
 
-| What | Result | Threshold set before |
-|---|---|---|
-| Recall of moving objects within 2 m | 0.81 (0.65 with CA-CFAR and original settings) | ≥ 0.80, met |
-| Clusters without a labelled partner | 0.33 per frame | ≤ 0.5, met |
-| Difference to the labels, RMS | 0.38 m in range, 2.6° in azimuth | ≤ 1 m, ≤ 5°, met |
-| Tracker MOTA | **0.598** | **≥ 0.60, missed** |
-| Doppler fusion in the tracker | MOTA 0.598 with, 0.597 without: no practical gain here | - |
-| Computing time per frame, OS-CFAR, version 0.2 | 151 ms, the sensor needs 33 ms: offline only. Faster since version 0.3, see below | - |
+| What | Version 0.4 | Version 0.2 on the same recordings | Limit set before |
+|---|---|---|---|
+| Moving objects found within 2 m | 0.92 | 0.92 | ≥ 0.80, met |
+| Clusters without a labelled partner | 0.44 per frame | 0.41 | ≤ 0.5, met |
+| Difference to the labels, RMS | 0.34 m, 2.9° | 0.35 m, 3.0° | ≤ 1 m, ≤ 5°, met |
+| **Tracker MOTA** | **0.618** (interval 0.20 to 0.81) | 0.575 | ≥ 0.60, met |
+| IDF1: does an object keep its number? | 0.579 | **0.628** | none |
+| Identity switches, interruptions | 53, 103 | **29, 24** | none |
+| Doppler in the tracker | MOTA 0.618 with, 0.592 without | | none |
 
-Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because the chain removes static echoes. The next section deals with that.
+**The new tracker is a trade, not a clear win.** It reports fewer tracks without an object, so MOTA rises. But it loses and renumbers objects more often. The interval is wide: two recordings with few moving objects have a MOTA below zero.
+
+**The first test stays missed.** On the five held-out recordings of the first protocol, version 0.2 had a MOTA of **0.598, the limit was 0.60**. That is not repaired by a new test. [All numbers](docs/EVALUATION.md).
+
+Parked and waiting objects are mostly lost (7 % found below 0.25 m/s, 19 % in the first test), because the chain removes static echoes. The next section deals with that.
 
 <p align="center"><img src="docs/figures/measured/frame.png" width="820"></p>
 
@@ -35,7 +39,7 @@ Parked and waiting objects are mostly lost (19 % found below 0.25 m/s), because 
 
 ## Standing objects and computing time (version 0.3, simulation only)
 
-Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes, scored once. **The recordings could not be repeated**, because their host blocks the download at the moment. So this shows that the method works if the radar behaves as assumed, not that it works on a real one. The missed tracking score above stays.
+Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes, scored once. This shows that the method works if the radar behaves as assumed, not that it works on a real one.
 
 | Share of frames with a track within 1 m | Before | With the slow background | Threshold |
 |---|---|---|---|

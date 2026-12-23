@@ -139,7 +139,7 @@ Peak memory 466 MB. Neither chain keeps up with the 30 Hz sensor in this measure
 
 - Camera labels are the only reference. Errors of radar and labels cannot be separated.
 - Same sensor and campus in development and held-out data, only the days differ.
-- The held-out recordings have been seen now. A later change needs new recordings for an unbiased score.
+- The held-out recordings of this section have been seen now. Section 9 uses new ones.
 - No independent person has reviewed the choice of data, the protocol or the interpretation.
 
 ## 8. Second protocol: standing objects and computing time
@@ -182,4 +182,48 @@ Reading a sensor and the pauses of a normal operating system are not included: n
 
 - A share of 1.000 comes from an easy scene: one person, point-like, free line of sight, known walls. A real scene is harder. The first protocol lost 0.04 to 0.09 recall between two sets of *real* recordings alone.
 - S3 is met by its wording, and still the method is unusable when the phase drifts: nine false tracks in every frame. The criterion was too weak. The case therefore counts as a **limitation**.
-- The six criteria of the first protocol were not repeated. A5 (MOTA 0.598, limit 0.60) stays missed.
+- A5 of the first protocol (MOTA 0.598, limit 0.60) stays missed.
+
+## 9. Third protocol: twelve new recordings
+
+[Frozen before the run](PROTOCOL_V3.md), scored once: [`uw_v3_heldout.json`](../results/uw_v3_heldout.json). 10,758 frames, 9,564 moving object-frames. No program of this project had read these recordings before.
+
+| | Criterion | Result | Met |
+|---|---|---|---|
+| A1 | recall of moving objects ≥ 0.80 | 0.921 | yes |
+| A2 | unmatched clusters per frame ≤ 0.5 | 0.435 | yes |
+| A3 | range difference ≤ 1.0 m RMS | 0.343 m | yes |
+| A4 | azimuth difference ≤ 5° RMS | 2.94° | yes |
+| A5 | MOTA ≥ 0.60 | 0.618, interval over recordings 0.20 to 0.81 | yes, but the interval reaches far below the limit |
+| A6 | recall loss with 0.33 s gaps ≤ 0.05 | 0.003 | yes |
+
+| Tracker, same recordings | MOTA | IDF1 | Recall | Unmatched per frame | Identity switches | Interruptions | OSPA |
+|---|---|---|---|---|---|---|---|
+| Version 0.2 | 0.575 | **0.628** | **0.959** | 0.338 | **29** | **24** | 1.65 m |
+| **New (primary)** | **0.618** | 0.579 | 0.912 | **0.256** | 53 | 103 | **1.58 m** |
+| New, radial speed in the update only | 0.601 | 0.572 | 0.912 | 0.270 | 69 | 109 | 1.59 m |
+| New, no radial speed | 0.592 | 0.589 | 0.910 | 0.275 | 75 | 99 | 1.60 m |
+
+- **H6 holds:** MOTA is higher than with version 0.2. **It is bought with identity.** A track that is hidden after two misses shows up as an interruption, and a stricter confirmation costs recall. Who needs stable numbers should use version 0.2, whose settings are still the default.
+- **H7 holds, just:** radial speed changes MOTA by 0.026, the limit was 0.03. Its use in the association brings 0.017, in the update 0.009. The first test had shown 0.001. IDF1 does not gain.
+
+| Recording | Moving object-frames | Version 0.2 | New |
+|---|---|---|---|
+| 04-09 pms2000 | 1,549 | 0.943 | 0.851 |
+| 04-09 pms3000 | 1,311 | 0.913 | 0.857 |
+| 04-30 **cm1s000** | 77 | -2.338 | **-1.429** |
+| 04-30 mlms001 | 2,081 | 0.727 | 0.755 |
+| 04-30 pbms002 | 1,427 | 0.973 | 0.968 |
+| 04-30 pcms001 | 1,312 | 0.421 | 0.636 |
+| 05-09 bm1s007 | 523 | 0.809 | 0.811 |
+| 05-09 cm1s003 | 129 | 0.884 | 0.713 |
+| 05-09 **pcms002** | 1,040 | 0.046 | **0.189** |
+| 05-29 **cm1s014** | 115 | -0.365 | **-0.061** |
+| 04-30 pbss000, 05-29 pcms005 | 0 | no score | no score |
+
+- The new tracker is better in six of ten recordings and worse in four. It wins where many unlabelled tracks appear, and loses with a few well separated pedestrians.
+- MOTA below zero means more errors than objects. cm1s000 and cm1s014 have only 77 and 115 moving object-frames, so every other track weighs heavily.
+- pbss000 has only standing people and pcms005 has no labels at all. They have no score of their own, but their unmatched tracks are part of the total.
+- Below 0.25 m/s the chain finds 7 % of the labelled objects.
+
+**What this does not show:** another place, another sensor or a surveyed reference. The camera images were not looked at, so it is unknown how many unmatched tracks are real road users.

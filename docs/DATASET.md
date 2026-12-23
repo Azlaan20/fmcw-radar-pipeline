@@ -9,7 +9,7 @@
 | Identifier | [doi:10.21227/xm40-jx59](https://doi.org/10.21227/xm40-jx59) |
 | Source used | public link of the authors in their GitHub repository, archive `Automotive.zip`, 15,798,165,115 bytes, downloaded 22 December 2026 |
 | Licence | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), redistribution allowed with attribution |
-| Used here | 10 of 22 recordings, radar and label files only, about 4.6 GB |
+| Used here | all 22 recordings with radar raw data, radar and label files only: 10 in the first protocol, 12 new ones in the third |
 | Checksums | SHA-256 and size per recording in [`configs/uw_manifest.json`](../configs/uw_manifest.json); every member also keeps the CRC-32 of the original archive |
 | Version | the dataset has no version number; the archive size and the checksums identify the copy |
 

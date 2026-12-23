@@ -47,6 +47,15 @@ python scripts/check_results.py out/v2.json results/synthetic_v2_heldout.json --
 python scripts/run_synthetic_v2.py --timing --out out/timing.json
 ```
 
+## Third protocol: twelve new recordings
+
+```bash
+python scripts/uw_extract.py --config configs/uw_benchmark_v3.json --split heldout
+python scripts/run_uw_benchmark.py --config configs/uw_benchmark_v3.json --split heldout --out out/uw_v3.json
+python scripts/check_results.py out/uw_v3.json results/uw_v3_heldout.json
+python scripts/build_replay.py                                             # results/replay.json, for the demo
+```
+
 ## Troubleshooting
 
 - *`... not found; run scripts/download_uw.py first`*: the data is in another folder, use `--data-dir`.
