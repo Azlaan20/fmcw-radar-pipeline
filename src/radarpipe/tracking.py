@@ -52,6 +52,8 @@ class Track:
     misses: int = 0
     confirmed: bool = False
     age: int = 0
+    held: float | None = None  # [s] since the object stopped, None while it is detected
+    last_hit: np.ndarray | None = None  # state after the last detection
     close: dict = field(default_factory=dict)  # older track id -> frames spent side by side
 
 
@@ -75,6 +77,10 @@ class MultiTargetTracker:
 
     def _predict(self):
         for t in self.tracks:
+            if t.held is not None:  # stands still: position and uncertainty stay
+                t.held += self.F[0, 2]
+                t.age += 1
+                continue
             t.x = self.F @ t.x
             t.P = self.F @ t.P @ self.F.T + self.Q
             t.age += 1
@@ -134,6 +140,26 @@ class MultiTargetTracker:
                     new.close.pop(old.tid, None)
         self.tracks = [t for t in self.tracks if t.tid not in drop]
 
+    def _hold(self, t: Track, hit: bool):
+        """Keep a slow confirmed track in place once it is no longer detected. The next detection releases it."""
+        if hit:
+            t.held, t.last_hit = None, t.x.copy()
+        elif (
+            t.held is None
+            and t.confirmed
+            and t.last_hit is not None
+            and t.misses > (self.cfg.report_misses or 0)
+            and np.hypot(*t.last_hit[2:]) < self.cfg.hold_speed
+        ):
+            t.held = 0.0
+            t.x = np.array([*t.last_hit[:2], 0.0, 0.0])
+            t.P = np.diag([0.25, 0.25, 1.0, 1.0])
+
+    def _alive(self, t: Track) -> bool:
+        if t.held is not None and self.cfg.hold_time is not None:
+            return t.held <= self.cfg.hold_time
+        return t.misses <= self.cfg.max_misses and (t.confirmed or t.misses <= 1)
+
     # -- main step -----------------------------------------------------------
     def step(self, clusters: list[Cluster], dt: float | None = None) -> list[Track]:
         """Advance by ``dt`` seconds (default: the frame period) and process the clusters of the new frame."""
@@ -179,8 +205,10 @@ class MultiTargetTracker:
             t.misses = 0 if hit else t.misses + 1
             if not t.confirmed and sum(t.hits) >= self.cfg.confirm_m:
                 t.confirmed = True
+            if self.cfg.hold_time is not None:
+                self._hold(t, hit)
 
-        self.tracks = [t for t in self.tracks if t.misses <= self.cfg.max_misses and (t.confirmed or t.misses <= 1)]
+        self.tracks = [t for t in self.tracks if self._alive(t)]
         for j in range(n_z):
             if j not in assigned_z:
                 nt = self._new_track(clusters[j])
@@ -189,4 +217,4 @@ class MultiTargetTracker:
         if self.cfg.merge_distance:
             self._merge()
         limit = self.cfg.report_misses
-        return [t for t in self.tracks if t.confirmed and (limit is None or t.misses <= limit)]
+        return [t for t in self.tracks if t.confirmed and (limit is None or t.misses <= limit or t.held is not None)]
