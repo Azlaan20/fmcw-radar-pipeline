@@ -126,7 +126,7 @@ cfg = RadarConfig()
 pipe = RadarPipeline(cfg, PipelineConfig(cfar_kind="os"), frame_period=0.05)
 car = Target(x=-5.0, y=20.0, vx=4.0, vy=0.0, rcs=10.0, length=4.5, width=1.8)
 result = pipe.process(synthesize_frame(cfg, [car], np.random.default_rng(0)))
-print(result.points[:, :3])   # x, y, radial velocity of each detection
+print(result.points[:, :3])  # x, y, radial velocity of each detection
 ```
 
 ## Repository layout

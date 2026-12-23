@@ -10,6 +10,7 @@
 
 ### Known
 - With the new settings objects keep their number less often than with version 0.2
+- On recorded frames the fast OS-CFAR decides like the full map, but the slow background does not help: 28 % instead of 16 % of the standing people, and seven times more tracks without a label
 
 ## 0.3.0 (December 2026)
 
