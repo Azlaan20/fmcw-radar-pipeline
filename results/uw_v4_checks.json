@@ -452,5 +452,35 @@
    "phase_change_between_frames_deg": 0.8,
    "likeness_to_the_first_frame_median": 0.9201
   }
+ },
+ "timing": {
+  "mean of the frame": {
+   "frames": 800,
+   "mean_ms": 14.2,
+   "p50_ms": 13.6,
+   "p95_ms": 19.6,
+   "p99_ms": 23.5,
+   "max_ms": 28.0,
+   "share_over_33ms": 0.0,
+   "peak_memory_mb": 8.0
+  },
+  "slow background": {
+   "frames": 800,
+   "mean_ms": 15.1,
+   "p50_ms": 14.5,
+   "p95_ms": 21.5,
+   "p99_ms": 28.6,
+   "max_ms": 35.7,
+   "share_over_33ms": 0.0025,
+   "peak_memory_mb": 12.2
+  },
+  "system": {
+   "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+   "system": "Windows-10-10.0.26300-SP0",
+   "python": "3.11.5",
+   "numpy": "2.4.6",
+   "threads": 1,
+   "note": "from the recorded raw cube to the tracks, reading the file is not included"
+  }
  }
 }

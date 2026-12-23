@@ -250,3 +250,12 @@ Section 8 rests on simulation. Its three points were checked again on the ten de
 
 In simulation the slow background kept 100 % of the people who stop. Here it keeps 28 %, and there are seven times more tracks without a label. Two reasons are visible in the data. The static part of the signal is not constant: its phase changes by 0.5° to 16° from frame to frame, and its likeness to the first frame falls to 0.57 in one recording. And someone who stands still from the start is absorbed like a wall. **Finding standing people stays unsolved on measured data.** The option is off by default.
 
+**3. Computing time on recorded frames.** 800 frames, one thread, a laptop with little other work, from the raw cube to the tracks without reading the file.
+
+| | Median | 95 % | 99 % | Longest | Frames over 33.3 ms |
+|---|---|---|---|---|---|
+| Mean of the frame, as in the third protocol | 13.6 ms | 19.6 ms | 23.5 ms | 28.0 ms | 0 |
+| Slow background | 14.5 ms | 21.5 ms | 28.6 ms | 35.7 ms | 2 |
+
+The same chain needed 151 ms before, on the same kind of data. It is still no real-time claim, see section 8.
+

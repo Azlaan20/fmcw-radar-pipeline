@@ -49,7 +49,7 @@ Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes,
 | The same, radar phase drifts | 0.06 | 0.99, **but 9 false tracks per frame** | ≥ 0.80, met |
 | Walking, 0.5 to 1.5 m/s | 0.63 | **1.00** | not worse, met |
 | Stands still from the start | 0 | 0, part of the background | none |
-| Computing time of the whole chain per frame, one thread, 600 frames | 151 ms (recorded data, version 0.2) | **13 ms**, 99th percentile 19 ms, longest 23 ms (simulated frames) | 99th percentile ≤ 33.3 ms, met |
+| Computing time of the whole chain per frame, one thread, median | 151 ms (recorded data, version 0.2) | **14 ms**, 99th percentile 24 ms, longest 28 ms (800 recorded frames). Simulated frames: 13, 19 and 23 ms | 99th percentile ≤ 33.3 ms, met |
 
 **The time is not a real-time claim.** Reading a sensor, the transfer and an operating system with guaranteed response times are not part of it.
 
