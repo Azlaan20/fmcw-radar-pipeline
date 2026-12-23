@@ -13,6 +13,16 @@ public recordings with camera labels, with a split and thresholds that were fixe
 
 <p align="center"><img src="docs/figures/birdseye_tracks.png" width="420"> <img src="docs/figures/range_doppler.png" width="460"></p>
 
+## At a glance
+
+| | |
+|---|---|
+| **Goal** | Turn the raw data of a 77 GHz car radar into tracked objects |
+| **My role** | Solo project, developed with AI-assisted programming tools |
+| **Result** | Moving objects found within 2 m in 92 % of cases on twelve public recordings. Tracking score (MOTA) 0.618, limit 0.60. An earlier test missed the limit with 0.598 |
+| **What I learned** | How raw radar data becomes range, speed and angle, step by step |
+| **Technology stack** | Python, NumPy, SciPy, GitHub Actions |
+
 ## Results on measured data
 
 **Third test, twelve new recordings** (10,758 frames, four days), chosen by name, settings [frozen before the run](docs/PROTOCOL_V3.md), scored once. The reference is a camera method, not a survey. Road users without a label count as errors.
