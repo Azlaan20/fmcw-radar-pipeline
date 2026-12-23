@@ -147,7 +147,7 @@ def test_background_learns_walls_and_refuses_bad_settings():
         Background(0.0)
 
 
-def _walk_and_stop(cfg, stop_after=60, gone=80, again=0, end_speed=0.0):
+def _walk_then_vanish(cfg, stop_after=60, gone=80, again=0, end_speed=0.0):
     """Someone walks away from the radar and slows down over 30 frames to end_speed. Then no detection for a while."""
     trk, y, shown = MultiTargetTracker(cfg, 0.05), 5.0, []
     for k in range(stop_after + gone + again):
@@ -162,16 +162,16 @@ def _walk_and_stop(cfg, stop_after=60, gone=80, again=0, end_speed=0.0):
 
 
 def test_a_held_track_stays_and_continues_with_the_same_number():
-    y, off = _walk_and_stop(PipelineConfig(), again=10)
+    y, off = _walk_then_vanish(PipelineConfig(), again=10)
     assert not off[120]
-    y, on = _walk_and_stop(PipelineConfig(hold_time=5.0), again=10)
+    y, on = _walk_then_vanish(PipelineConfig(hold_time=5.0), again=10)
     first = on[50][0][0]
     assert all(len(s) == 1 and s[0][0] == first for s in on[50:])
     assert abs(on[130][0][2] - y) < 0.3
 
 
 def test_a_held_track_ends_after_its_time_and_fast_objects_are_not_held():
-    _, on = _walk_and_stop(PipelineConfig(hold_time=2.0), gone=80)
+    _, on = _walk_then_vanish(PipelineConfig(hold_time=2.0), gone=80)
     assert on[60 + 30] and not on[-1]
-    _, fast = _walk_and_stop(PipelineConfig(hold_time=30.0), end_speed=1.2)
+    _, fast = _walk_then_vanish(PipelineConfig(hold_time=30.0), end_speed=1.2)
     assert not fast[-1]

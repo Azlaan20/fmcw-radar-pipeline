@@ -1,0 +1,22 @@
+{
+ "configs/uw_benchmark_v3.json": "4bab97be00b6c66e3b1e44ab3a56635b0648b6aa66ba1f25624655bed7d1572c",
+ "configs/uw_manifest.json": "acf3e4e92acc9a68b01e3f6f8d630ab5e21f2264e5aa64692a5ab1ce66717595",
+ "docs/PROTOCOL_HOLD.md": "3d94b89a428a563234fce9afacdcdf9d105a37f952546f9869933535a4897556",
+ "docs/PROTOCOL_V3.md": "43fe6c141c7e4c39e12fa73981a7764f9cd108e97ad0f471ee2da8ca72d90781",
+ "requirements-lock.txt": "92a6f230ea54c27d05f46a458708cada8736079c7a01baefa0191f6f39e9cfa0",
+ "scripts/run_uw_benchmark.py": "2f8bdd79ab2855c0a2d6cac6120ebc3beb219c1d7df4095f596321c5005785ed",
+ "scripts/uw_extract.py": "b1dfea2d8d3a325a2b06edfa87f4e21d3fd15e8a1f845f187d6f0ca1b4cf56d0",
+ "scripts/uw_hold.py": "dc7b81b01f78a29132b218afddb29d64c494d5c5530a3a23bd3477daf79f7427",
+ "src/radarpipe/__init__.py": "5e7a6cbff5538ceed602b030930edbf51c26f5288b3428863b364ce731a355a8",
+ "src/radarpipe/calibration.py": "3ac520098702bce2a86500a4028f0323463d2d7a860038fdf1f55e33591bee3f",
+ "src/radarpipe/cfar.py": "875f489705182cfd84385d6b563b193fb9c230355c2a6b7305c8448a350cce46",
+ "src/radarpipe/config.py": "d1241737f847a78c0e7e0f314e9423211f1ebfe1ac1589b0dddb332f432e3237",
+ "src/radarpipe/datasets/__init__.py": "ab71e20746d170ddc992f43e66c02f66cc2385f6eb6a9cca6eaa13a9bdceddc0",
+ "src/radarpipe/datasets/uw.py": "9724593e80e175d31ac2c8c23978fa545e0a35cb6ae30cdb6d227f2712844048",
+ "src/radarpipe/evaluation.py": "c67006fec14579b1fbc4bbd16a5a540984acf6d9563d32d7827bc9d4f79ac1f7",
+ "src/radarpipe/metrics.py": "809237d1228c4f791b09ec23ba0355ddf65e39ba1d952802e05bf0cc3dbd28b0",
+ "src/radarpipe/pipeline.py": "ea4acf6166aa5cf16dd9072325900345f6d068c60c9f5582a41816c3204bcb90",
+ "src/radarpipe/processing.py": "77eb2807fdf58c8574f47654a94323a9152715dfbef00155945f2852035ee7ae",
+ "src/radarpipe/simulate.py": "aff4a32cd80fba94dd76a3162bd2bd9994d16295da903b984b15241fc51d1b53",
+ "src/radarpipe/tracking.py": "5db05ab667b6cab78d07a5517f535f3688b1e92e8ee1280ad4181821c8067fe3"
+}

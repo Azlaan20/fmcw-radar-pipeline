@@ -1,0 +1,343 @@
+{
+ "split": "heldout",
+ "summary": {
+  "off": {
+   "recall moving": 0.9112,
+   "objects moving": 9564,
+   "recall stopped": 0.4246,
+   "objects stopped": 1333,
+   "recall always still": 0.0052,
+   "objects always still": 7164,
+   "unmatched_tracks_per_frame": 0.2563,
+   "of_these_held": 0.0,
+   "mota_moving": 0.6178,
+   "id_switches": 53
+  },
+  "10 s, 0.3 m/s": {
+   "recall moving": 0.9121,
+   "objects moving": 9564,
+   "recall stopped": 0.4329,
+   "objects stopped": 1333,
+   "recall always still": 0.0052,
+   "objects always still": 7164,
+   "unmatched_tracks_per_frame": 0.2843,
+   "of_these_held": 0.028,
+   "mota_moving": 0.5873,
+   "id_switches": 52
+  }
+ },
+ "recordings": {
+  "2019_04_09_pms2000": {
+   "off": {
+    "recall moving": 0.8644,
+    "objects moving": 1549,
+    "recall stopped": 0.8769,
+    "objects stopped": 130,
+    "recall always still": 1.0,
+    "objects always still": 1,
+    "unmatched_tracks_per_frame": 0.0,
+    "of_these_held": 0.0,
+    "mota_moving": 0.8509,
+    "id_switches": 20
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.8644,
+    "objects moving": 1549,
+    "recall stopped": 0.8769,
+    "objects stopped": 130,
+    "recall always still": 1.0,
+    "objects always still": 1,
+    "unmatched_tracks_per_frame": 0.0,
+    "of_these_held": 0.0,
+    "mota_moving": 0.8509,
+    "id_switches": 20
+   }
+  },
+  "2019_04_09_pms3000": {
+   "off": {
+    "recall moving": 0.9039,
+    "objects moving": 1311,
+    "recall stopped": 0.7402,
+    "objects stopped": 127,
+    "recall always still": 0.0877,
+    "objects always still": 57,
+    "unmatched_tracks_per_frame": 0.057,
+    "of_these_held": 0.0,
+    "mota_moving": 0.8574,
+    "id_switches": 10
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.9085,
+    "objects moving": 1311,
+    "recall stopped": 0.8268,
+    "objects stopped": 127,
+    "recall always still": 0.0877,
+    "objects always still": 57,
+    "unmatched_tracks_per_frame": 0.057,
+    "of_these_held": 0.0,
+    "mota_moving": 0.8627,
+    "id_switches": 9
+   }
+  },
+  "2019_04_30_cm1s000": {
+   "off": {
+    "recall moving": 0.7143,
+    "objects moving": 77,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.1842,
+    "of_these_held": 0.0,
+    "mota_moving": -1.4286,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.7143,
+    "objects moving": 77,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.1842,
+    "of_these_held": 0.0,
+    "mota_moving": -1.4286,
+    "id_switches": 0
+   }
+  },
+  "2019_04_30_mlms001": {
+   "off": {
+    "recall moving": 0.9265,
+    "objects moving": 2081,
+    "recall stopped": 1.0,
+    "objects stopped": 52,
+    "recall always still": 1.0,
+    "objects always still": 2,
+    "unmatched_tracks_per_frame": 0.388,
+    "of_these_held": 0.0,
+    "mota_moving": 0.7554,
+    "id_switches": 7
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.9265,
+    "objects moving": 2081,
+    "recall stopped": 1.0,
+    "objects stopped": 52,
+    "recall always still": 1.0,
+    "objects always still": 2,
+    "unmatched_tracks_per_frame": 0.388,
+    "of_these_held": 0.0,
+    "mota_moving": 0.7554,
+    "id_switches": 7
+   }
+  },
+  "2019_04_30_pbms002": {
+   "off": {
+    "recall moving": 0.9951,
+    "objects moving": 1427,
+    "recall stopped": 0.9821,
+    "objects stopped": 168,
+    "recall always still": 1.0,
+    "objects always still": 4,
+    "unmatched_tracks_per_frame": 0.0435,
+    "of_these_held": 0.0,
+    "mota_moving": 0.9678,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.9951,
+    "objects moving": 1427,
+    "recall stopped": 0.9821,
+    "objects stopped": 168,
+    "recall always still": 1.0,
+    "objects always still": 4,
+    "unmatched_tracks_per_frame": 0.0435,
+    "of_these_held": 0.0,
+    "mota_moving": 0.9678,
+    "id_switches": 0
+   }
+  },
+  "2019_04_30_pbss000": {
+   "off": {
+    "recall moving": 0.0,
+    "objects moving": 0,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 1766,
+    "unmatched_tracks_per_frame": 0.0,
+    "of_these_held": 0.0,
+    "mota_moving": 1.0,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.0,
+    "objects moving": 0,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 1766,
+    "unmatched_tracks_per_frame": 0.0,
+    "of_these_held": 0.0,
+    "mota_moving": 1.0,
+    "id_switches": 0
+   }
+  },
+  "2019_04_30_pcms001": {
+   "off": {
+    "recall moving": 0.9055,
+    "objects moving": 1312,
+    "recall stopped": 1.0,
+    "objects stopped": 57,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.3846,
+    "of_these_held": 0.0,
+    "mota_moving": 0.6357,
+    "id_switches": 9
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.9055,
+    "objects moving": 1312,
+    "recall stopped": 1.0,
+    "objects stopped": 57,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.3846,
+    "of_these_held": 0.0,
+    "mota_moving": 0.6357,
+    "id_switches": 9
+   }
+  },
+  "2019_05_09_bm1s007": {
+   "off": {
+    "recall moving": 0.8394,
+    "objects moving": 523,
+    "recall stopped": 0.0811,
+    "objects stopped": 777,
+    "recall always still": 0.0026,
+    "objects always still": 2338,
+    "unmatched_tracks_per_frame": 0.0167,
+    "of_these_held": 0.0,
+    "mota_moving": 0.8107,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.8394,
+    "objects moving": 523,
+    "recall stopped": 0.0811,
+    "objects stopped": 777,
+    "recall always still": 0.0026,
+    "objects always still": 2338,
+    "unmatched_tracks_per_frame": 0.3523,
+    "of_these_held": 0.3356,
+    "mota_moving": 0.2352,
+    "id_switches": 0
+   }
+  },
+  "2019_05_09_cm1s003": {
+   "off": {
+    "recall moving": 0.9845,
+    "objects moving": 129,
+    "recall stopped": 1.0,
+    "objects stopped": 9,
+    "recall always still": 0.0063,
+    "objects always still": 2996,
+    "unmatched_tracks_per_frame": 0.039,
+    "of_these_held": 0.0,
+    "mota_moving": 0.7132,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.9845,
+    "objects moving": 129,
+    "recall stopped": 1.0,
+    "objects stopped": 9,
+    "recall always still": 0.0063,
+    "objects always still": 2996,
+    "unmatched_tracks_per_frame": 0.039,
+    "of_these_held": 0.0,
+    "mota_moving": 0.7132,
+    "id_switches": 0
+   }
+  },
+  "2019_05_09_pcms002": {
+   "off": {
+    "recall moving": 0.8913,
+    "objects moving": 1040,
+    "recall stopped": 0.9231,
+    "objects stopped": 13,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.8136,
+    "of_these_held": 0.0,
+    "mota_moving": 0.1894,
+    "id_switches": 7
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.8933,
+    "objects moving": 1040,
+    "recall stopped": 0.9231,
+    "objects stopped": 13,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.8136,
+    "of_these_held": 0.0,
+    "mota_moving": 0.1913,
+    "id_switches": 7
+   }
+  },
+  "2019_05_29_cm1s014": {
+   "off": {
+    "recall moving": 0.9304,
+    "objects moving": 115,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.1271,
+    "of_these_held": 0.0,
+    "mota_moving": -0.0609,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.9304,
+    "objects moving": 115,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 0.1271,
+    "of_these_held": 0.0,
+    "mota_moving": -0.0609,
+    "id_switches": 0
+   }
+  },
+  "2019_05_29_pcms005": {
+   "off": {
+    "recall moving": 0.0,
+    "objects moving": 0,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 1.0212,
+    "of_these_held": 0.0,
+    "mota_moving": -915.0,
+    "id_switches": 0
+   },
+   "10 s, 0.3 m/s": {
+    "recall moving": 0.0,
+    "objects moving": 0,
+    "recall stopped": 0.0,
+    "objects stopped": 0,
+    "recall always still": 0.0,
+    "objects always still": 0,
+    "unmatched_tracks_per_frame": 1.0212,
+    "of_these_held": 0.0,
+    "mota_moving": -915.0,
+    "id_switches": 0
+   }
+  }
+ }
+}
