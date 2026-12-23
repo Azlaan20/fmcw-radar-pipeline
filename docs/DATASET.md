@@ -43,7 +43,7 @@ error, the label error, and the offset between an object's centre and its neares
 **Privacy.** The archive also has camera images that show members of the public. `scripts/download_uw.py` does not download them.
 
 ```bash
-python scripts/download_uw.py --data-dir data/uw                    # about 4.6 GB, resumable, checks SHA-256
+python scripts/download_uw.py --data-dir data/uw                    # about 10.3 GB for all 22 recordings, resumable, checks SHA-256. Fewer: --recordings NAME ...
 python scripts/download_uw.py --data-dir data/uw --verify-only
 python scripts/uw_extract.py --data-dir data/uw --out data/uw_peaks --split development
 python scripts/uw_extract.py --data-dir data/uw --out data/uw_peaks --split heldout

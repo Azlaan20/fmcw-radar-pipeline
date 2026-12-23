@@ -53,7 +53,7 @@ Second protocol, [fixed before the run](docs/PROTOCOL_V2.md), new random scenes,
 
 **The time is not a real-time claim.** Reading a sensor, the transfer and an operating system with guaranteed response times are not part of it.
 
-The slow background needs a radar whose phase is stable from frame to frame. If it drifts, walls appear as objects, and the option must stay off. It is off by default. After a walking person, a trace remains for a while: 0.12 false tracks per frame instead of 0.
+**On recorded data the slow background does not deliver this:** 28 % of the labelled people below 0.25 m/s have a track instead of 16 %, and tracks without a label rise from 0.14 to 1.06 per frame ([section 10](docs/EVALUATION.md#10-recorded-frames-for-what-was-only-simulated-before)). The slow background needs a radar whose phase is stable from frame to frame. If it drifts, walls appear as objects, and the option must stay off. It is off by default. After a walking person, a trace remains for a while: 0.12 false tracks per frame instead of 0.
 
 ## Results in simulation
 

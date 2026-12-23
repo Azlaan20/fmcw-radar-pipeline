@@ -221,9 +221,32 @@ Reading a sensor and the pauses of a normal operating system are not included: n
 | 05-29 **cm1s014** | 115 | -0.365 | **-0.061** |
 | 04-30 pbss000, 05-29 pcms005 | 0 | no score | no score |
 
+<p align="center"><img src="figures/measured/v3_recordings.png" width="640"></p>
+
 - The new tracker is better in six of ten recordings and worse in four. It wins where many unlabelled tracks appear, and loses with a few well separated pedestrians.
 - MOTA below zero means more errors than objects. cm1s000 and cm1s014 have only 77 and 115 moving object-frames, so every other track weighs heavily.
 - pbss000 has only standing people and pcms005 has no labels at all. They have no score of their own, but their unmatched tracks are part of the total.
 - Below 0.25 m/s the chain finds 7 % of the labelled objects.
 
+<p align="center"><img src="figures/measured/v3_failure.png" width="440"> <img src="figures/measured/range_angle.png" width="440"></p>
+
+*Left: where the errors of a weak recording are. The long orange lines move like real objects, but no camera label belongs to them. Right: range and angle in one recorded frame. With eight channels one person is spread over about 15 degrees.*
+
 **What this does not show:** another place, another sensor or a surveyed reference. The camera images were not looked at, so it is unknown how many unmatched tracks are real road users.
+
+## 10. Recorded frames for what was only simulated before
+
+Section 8 rests on simulation. Its three points were checked again on the ten development recordings: [`uw_v4_checks.json`](../results/uw_v4_checks.json). This is an analysis of known data, without limits.
+
+**1. The fast OS-CFAR decides like the full map.** 150 recorded frames, 2,226 detections, **0 different cells**.
+
+**2. Standing people: the slow background does not work on these recordings.**
+
+| 900 frames of each recording | Labelled objects below 0.25 m/s with a track | Above 0.5 m/s | Tracks without a label, per frame |
+|---|---|---|---|
+| Mean of the frame, as in the third protocol | 16 % | 84 % | 0.14 |
+| Slow background | **28 %** | 86 % | **1.06** |
+| Slow background, points below 0.05 m/s dropped | 16 % | 86 % | 0.19 |
+
+In simulation the slow background kept 100 % of the people who stop. Here it keeps 28 %, and there are seven times more tracks without a label. Two reasons are visible in the data. The static part of the signal is not constant: its phase changes by 0.5° to 16° from frame to frame, and its likeness to the first frame falls to 0.57 in one recording. And someone who stands still from the start is absorbed like a wall. **Finding standing people stays unsolved on measured data.** The option is off by default.
+
