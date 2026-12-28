@@ -13,15 +13,11 @@ public recordings with camera labels, with a split and thresholds that were fixe
 
 <p align="center"><img src="docs/figures/birdseye_tracks.png" width="420"> <img src="docs/figures/range_doppler.png" width="460"></p>
 
-## At a glance
+## Summary
 
-| | |
-|---|---|
-| **Goal** | Turn the raw data of a 77 GHz car radar into tracked objects |
-| **My role** | Solo project, developed with AI-assisted programming tools |
-| **Result** | Moving objects found within 2 m in 92 % of cases on twelve public recordings. Tracking score (MOTA) 0.618, limit 0.60. An earlier test missed the limit with 0.598 |
-| **What I learned** | How raw radar data becomes range, speed and angle, step by step |
-| **Technology stack** | Python, NumPy, SciPy, GitHub Actions |
+The aim was to turn the raw data of a 77 GHz car radar into tracked objects. On twelve public recordings the chain finds moving objects within 2 m in 92 % of cases. The tracking score (MOTA) is 0.618 against a limit of 0.60; an earlier test had missed that limit with 0.598.
+
+This is a solo project, developed with AI-assisted programming tools. It taught me, step by step, how raw radar data becomes range, speed and angle. It needs only Python with NumPy and SciPy.
 
 ## Results on measured data
 
